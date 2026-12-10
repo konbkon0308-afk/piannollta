@@ -48,7 +48,22 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
 .seg button{flex:1;border:none;background:transparent;border-radius:9px;font-size:13px;padding:6px 2px;color:var(--sub)}
 .seg button.on{background:var(--gold);color:#241a05}
 #accompRow{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px;color:var(--sub)}
-#accompRow select{flex:1}
+#accompRow select{flex:1;min-width:0}
+#engineBadge{display:inline-block;margin-top:7px;font-size:11.5px;font-weight:900;border-radius:99px;
+  padding:3px 10px;border:1px solid var(--line);background:#10131b;color:var(--sub)}
+#engineBadge.ai{color:#0d2b26;background:var(--teal);border-color:var(--teal)}
+#engineBadge.fallback{color:#2b0d0d;background:var(--red);border-color:var(--red)}
+#engineBadge.loading{color:#241a05;background:var(--gold2);border-color:var(--gold2)}
+.setRow{display:flex;gap:6px;align-items:center;margin-top:7px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
+.setRow select{min-height:36px;font-size:13px}
+.setRow button{min-height:36px;font-size:12.5px;padding:5px 9px}
+.setRow input[type=range]{flex:1;min-width:80px;accent-color:var(--gold);height:36px}
+.setRow .lab{font-weight:700;white-space:nowrap}
+#tempoConf{font-variant-numeric:tabular-nums;color:var(--gold2);font-weight:700}
+#panelToggle{width:100%;margin-top:8px;min-height:32px;font-size:12px;color:var(--sub);background:transparent;border-style:dashed}
+.chordChip{margin:0 6px 8px 0}
+#ruler .bar .chordName{color:var(--gold2);font-weight:900;cursor:pointer;text-decoration:underline dotted}
+#ruler .bar .chordAdd{color:#5a6278;cursor:pointer}
 #transport{display:flex;gap:6px;align-items:center;padding:0 12px 6px;flex-wrap:wrap}
 #playBtn{width:56px;height:48px;border-radius:14px;background:linear-gradient(180deg,var(--gold2),var(--gold));
   color:#241a05;border:none;font-size:20px}
@@ -134,7 +149,7 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
 <body>
 <div id="app">
   <header>
-    <div class="logo">Piannollta<small>バージョン 1</small></div>
+    <div class="logo">Piannollta<small>バージョン 2</small></div>
     <div id="saveState"></div>
   </header>
   <div id="titleRow">
@@ -149,6 +164,8 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
       <button id="origBtn" disabled title="元の音源を再生">原曲</button>
     </div>
     <input id="fileInput" type="file" accept=".mp3,.ogg,.wav,.m4a,audio/*" hidden>
+    <span id="engineBadge">採譜エンジン：未読み込み</span>
+    <div id="detailRows">
     <div class="seg" id="modeSeg">
       <button data-mode="melody" class="on">メロディだけ</button>
       <button data-mode="accomp">伴奏付きアレンジ</button>
@@ -162,7 +179,50 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
         <option value="ballad">バラード（ゆったり）</option>
         <option value="waltz">ワルツ（3拍子向け）</option>
       </select>
+      <button id="accompReroll" title="伴奏の別バリエーションを生成">🎲 振り直す</button>
     </div>
+    <div class="setRow">
+      <span class="lab">感度</span>
+      <input id="sensRange" type="range" min="0" max="100" value="50" aria-label="採譜の感度">
+      <span id="sensVal">50</span>
+      <button id="reanalyzeBtn" disabled>再解析</button>
+    </div>
+    <div class="setRow">
+      <span class="lab">テンポ</span>
+      <span id="tempoConf">信頼度 -</span>
+      <button id="bpmHalf" title="テンポを半分にする">÷2</button>
+      <button id="bpmDouble" title="テンポを倍にする">×2</button>
+      <span style="font-size:11px">倍／半分にズレたらここで修正</span>
+    </div>
+    <div class="setRow">
+      <span class="lab">コード</span>
+      <button id="chordReroll">🎲 コードを振り直す</button>
+      <select id="keySel" aria-label="キー"></select>
+      <select id="moodSel" aria-label="雰囲気">
+        <option value="bright">明るい</option>
+        <option value="sad">切ない</option>
+        <option value="stylish">おしゃれ</option>
+        <option value="royal">王道</option>
+        <option value="rock">ロック</option>
+      </select>
+      <button id="progGenBtn">定番進行を生成</button>
+    </div>
+    <div class="setRow">
+      <span class="lab">ドラム</span>
+      <button id="drumToggle">OFF</button>
+      <select id="drumStyleSel" aria-label="ドラムスタイル">
+        <option value="pops">ポップス</option>
+        <option value="ballad">バラード</option>
+        <option value="rock">ロック</option>
+        <option value="waltz">ワルツ</option>
+        <option value="shuffle">シャッフル</option>
+      </select>
+      <span>音量</span>
+      <input id="drumVolRange" type="range" min="0" max="100" value="70" aria-label="ドラム音量" style="flex:0 1 90px">
+      <button id="drumReroll">🎲 振り直す</button>
+    </div>
+    </div>
+    <button id="panelToggle">感度・テンポ・コード・ドラム設定を隠す ▲</button>
     <div id="progWrap"><div id="prog"></div></div>
     <div id="status">MP3 / Ogg ファイルを選ぶと、テンポと音を自動で読み取ってピアノロールに並べます。下のサンプル曲はそのまま編集・再生できます。</div>
   </div>
@@ -240,11 +300,38 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
   </div>
 </div>
 
+<div class="sheet" id="chordSheet">
+  <div class="sheetCard">
+    <h2 id="chordSheetTitle">コードを変更</h2>
+    <div id="chordCands"></div>
+    <div class="setRow">
+      <span class="lab">自由に選ぶ</span>
+      <select id="chordRootSel" aria-label="コードのルート"></select>
+      <select id="chordSufSel" aria-label="コードの種類">
+        <option value="">メジャー</option><option value="m">m（マイナー）</option>
+        <option value="7">7</option><option value="maj7">maj7</option>
+        <option value="m7">m7</option><option value="sus4">sus4</option>
+        <option value="6">6</option><option value="m6">m6</option>
+        <option value="dim">dim</option><option value="aug">aug</option>
+      </select>
+      <button id="chordApplyBtn">このコードにする</button>
+    </div>
+    <div class="rowBtns">
+      <button id="chordClearBtn">コードなしにする</button>
+      <button data-close>閉じる</button>
+    </div>
+    <p class="help" style="margin-top:10px">コードを変えると、伴奏もそのコードに追従して作り直されます。</p>
+  </div>
+</div>
+
 <div class="sheet" id="helpSheet">
   <div class="sheetCard">
     <h2>使い方</h2>
     <div class="help">
-      <b>採譜</b>：MP3 / Ogg（WAV・M4Aも可）を選ぶと、AI（Spotify Basic Pitch）がテンポと音を読み取ります。長い曲は少し時間がかかります。<br>
+      <b>採譜</b>：MP3 / Ogg（WAV・M4Aも可）を選ぶと、AI（Spotify Basic Pitch）がテンポと音を読み取ります。長い曲は少し時間がかかります。上のバッジで「AI採譜使用中」か「簡易採譜（フォールバック）」か確認できます。<br>
+      <b>感度</b>：音が多すぎ／少なすぎるときは感度スライダーを動かして「再解析」。テンポが倍／半分にズレたら ÷2・×2 ボタンで直せます。<br>
+      <b>コード</b>：小節バーのコード名をタップで変更。「コードを振り直す」で別進行、キー＋雰囲気から定番進行の生成もできます。伴奏はコードに追従します。<br>
+      <b>ドラム</b>：ONにするとスタイル別のドラムが自動生成されます（再生・WAV・MIDI書き出しに含まれます）。<br>
       <b>モード</b>：「メロディだけ」「伴奏付きアレンジ」「採譜そのまま」はいつでも切り替えられます（切り替えると音符が作り直されます。↩戻すで戻れます）。<br>
       <b>音符を置く</b>：空いているマスをタップ。置いた音符はドラッグで移動、右端をドラッグで長さ変更、長押しで削除できます。<br>
       <b>スクロール</b>：空きマスをドラッグ。2本指ピンチで横ズーム。左の鍵盤タップで試聴できます。<br>
@@ -274,9 +361,28 @@ function mkNote(start, dur, pitch, vel, src){
 
 var state = {
   id: null, title: "サンプル曲", bpm: 96, sig: 4, mode: "melody", pattern: "arp",
-  notes: [], rawNotes: null, rawOffset: 0, chords: {}, totalBeats: 32,
-  selId: null, playBeat: 0, loop: false, snap: true, quant: 0.5
+  notes: [], rawNotes: null, rawOffset: 0, chords: {}, chordTrack: {}, totalBeats: 32,
+  selId: null, playBeat: 0, loop: false, snap: true, quant: 0.5,
+  sensitivity: 50, engine: "idle", tempoConf: null,
+  accompSeed: 1, chordSeed: 1, keyRoot: 0, keyMode: "major",
+  drumOn: false, drumVol: 70, drumStyle: "pops", drumSeed: 1
 };
+function mulberry32(seed){
+  var a = (seed * 2654435761) >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function setEngine(kind, label){
+  state.engine = kind;
+  var b = $("engineBadge"); if (!b) return;
+  b.className = kind === "ai" ? "ai" : kind === "fallback" ? "fallback" : kind === "loading" ? "loading" : "";
+  b.id = "engineBadge";
+  b.textContent = label;
+}
 var pxBeat = 52, rowH = 19;
 var KB_W = 52, RULER_H = 30;
 
@@ -293,7 +399,7 @@ function setProgress(p){
 }
 
 /* ============ Audio engine ============ */
-var AC = null, master = null, wetGain = null, convolver = null;
+var AC = null, master = null, wetGain = null, convolver = null, drumGain = null;
 var sampleBuffers = {};        // midi -> AudioBuffer
 var sampleState = "idle";      // idle | loading | ready | failed
 var SAMPLE_NOTES = [];
@@ -314,6 +420,8 @@ function ensureAudio(){
   convolver.buffer = makeImpulse(AC, 2.4, 2.6);
   wetGain = AC.createGain(); wetGain.gain.value = 0.20;
   convolver.connect(wetGain); wetGain.connect(master);
+  drumGain = AC.createGain(); drumGain.gain.value = state.drumVol / 100 * 0.9;
+  drumGain.connect(master);
   loadSamples();
   return AC;
 }
@@ -409,6 +517,64 @@ function playPiano(ctx, dest, reverbDest, pitch, when, durSec, vel){
   ns.start(when);
   return null;
 }
+/* ---------- Drum synth (Web Audio) ---------- */
+var noiseBufCache = {};
+function noiseBuffer(ctx){
+  var key = ctx.sampleRate;
+  if (noiseBufCache[key]) return noiseBufCache[key];
+  var len = Math.floor(ctx.sampleRate * 1.2);
+  var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  var d = buf.getChannelData(0);
+  for (var i=0;i<len;i++) d[i] = Math.random()*2-1;
+  noiseBufCache[key] = buf;
+  return buf;
+}
+function playDrum(ctx, dest, type, when, vel){
+  var v = clamp((vel||100)/127, 0.05, 1);
+  var out = ctx.createGain(); out.connect(dest);
+  if (type === "kick"){
+    var osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(160, when);
+    osc.frequency.exponentialRampToValueAtTime(44, when + 0.11);
+    g.gain.setValueAtTime(v * 1.05, when);
+    g.gain.exponentialRampToValueAtTime(0.001, when + 0.26);
+    osc.connect(g); g.connect(out); osc.start(when); osc.stop(when + 0.3);
+    var click = ctx.createBufferSource(); click.buffer = noiseBuffer(ctx);
+    var cf = ctx.createBiquadFilter(); cf.type = "highpass"; cf.frequency.value = 1200;
+    var cg = ctx.createGain();
+    cg.gain.setValueAtTime(v*0.25, when);
+    cg.gain.exponentialRampToValueAtTime(0.001, when + 0.02);
+    click.connect(cf); cf.connect(cg); cg.connect(out);
+    click.start(when, Math.random()*0.5); click.stop(when + 0.04);
+  } else if (type === "snare" || type === "tom"){
+    var ns = ctx.createBufferSource(); ns.buffer = noiseBuffer(ctx);
+    var bp = ctx.createBiquadFilter(); bp.type = "bandpass";
+    bp.frequency.value = type === "snare" ? 1900 : 420; bp.Q.value = 0.8;
+    var ng = ctx.createGain();
+    ng.gain.setValueAtTime(v * (type === "snare" ? 0.75 : 0.5), when);
+    ng.gain.exponentialRampToValueAtTime(0.001, when + (type === "snare" ? 0.16 : 0.3));
+    ns.connect(bp); bp.connect(ng); ng.connect(out);
+    ns.start(when, Math.random()*0.5); ns.stop(when + 0.35);
+    var body = ctx.createOscillator(), bg = ctx.createGain();
+    body.type = "triangle";
+    body.frequency.setValueAtTime(type === "snare" ? 195 : 130, when);
+    body.frequency.exponentialRampToValueAtTime(type === "snare" ? 150 : 85, when + 0.09);
+    bg.gain.setValueAtTime(v*0.5, when);
+    bg.gain.exponentialRampToValueAtTime(0.001, when + 0.12);
+    body.connect(bg); bg.connect(out); body.start(when); body.stop(when + 0.15);
+  } else { /* hat / ohat / crash */
+    var dur = type === "hat" ? 0.05 : type === "ohat" ? 0.32 : 1.1;
+    var hs = ctx.createBufferSource(); hs.buffer = noiseBuffer(ctx);
+    var hp = ctx.createBiquadFilter(); hp.type = "highpass";
+    hp.frequency.value = type === "crash" ? 5200 : 7800;
+    var hg = ctx.createGain();
+    hg.gain.setValueAtTime(v * (type === "crash" ? 0.55 : 0.34), when);
+    hg.gain.exponentialRampToValueAtTime(0.001, when + dur);
+    hs.connect(hp); hp.connect(hg); hg.connect(out);
+    hs.start(when, Math.random()*0.5); hs.stop(when + dur + 0.05);
+  }
+}
 function previewNote(pitch, vel){
   ensureAudio();
   playPiano(AC, master, convolver, pitch, AC.currentTime + 0.01, 0.9, vel||95);
@@ -460,7 +626,9 @@ function renderRoll(){
     bd.style.left = (KB_W + b * state.sig * pxBeat) + "px";
     bd.style.width = (state.sig * pxBeat) + "px";
     var ch = state.chords[b];
-    bd.innerHTML = (b+1) + (ch ? " <b>" + ch + "</b>" : "");
+    bd.innerHTML = (b+1) + (ch
+      ? ' <span class="chordName" data-bar="' + b + '">' + ch + "</span>"
+      : ' <span class="chordAdd" data-bar="' + b + '">＋コード</span>');
     ruler.appendChild(bd);
   }
   /* grid + beat lines */
@@ -528,8 +696,10 @@ function scrollToBeat(beat, pitch){
 /* ============ History ============ */
 var undoStack = [], redoStack = [];
 function snapshot(){
-  return JSON.stringify({ notes: state.notes, chords: state.chords, bpm: state.bpm,
-    sig: state.sig, mode: state.mode, pattern: state.pattern, title: state.title });
+  return JSON.stringify({ notes: state.notes, chords: state.chords, chordTrack: state.chordTrack,
+    bpm: state.bpm, sig: state.sig, mode: state.mode, pattern: state.pattern, title: state.title,
+    accompSeed: state.accompSeed, chordSeed: state.chordSeed,
+    keyRoot: state.keyRoot, keyMode: state.keyMode });
 }
 function pushHistory(){
   undoStack.push(snapshot());
@@ -539,8 +709,13 @@ function pushHistory(){
 }
 function restoreSnap(s){
   var o = JSON.parse(s);
-  state.notes = o.notes; state.chords = o.chords || {}; state.bpm = o.bpm;
+  state.notes = o.notes; state.chords = o.chords || {}; state.chordTrack = o.chordTrack || {};
+  state.bpm = o.bpm;
   state.sig = o.sig; state.mode = o.mode; state.pattern = o.pattern; state.title = o.title;
+  if (o.accompSeed != null) state.accompSeed = o.accompSeed;
+  if (o.chordSeed != null) state.chordSeed = o.chordSeed;
+  if (o.keyRoot != null) state.keyRoot = o.keyRoot;
+  if (o.keyMode) state.keyMode = o.keyMode;
   state.selId = null;
   syncControls(); renderRoll(); autosave();
 }
@@ -589,6 +764,8 @@ $("rollScroll").addEventListener("pointerdown", function(e){
     return;
   }
   if (e.target.closest && e.target.closest("#ruler")){
+    var chEl = e.target.closest(".chordName, .chordAdd");
+    if (chEl){ openChordSheet(+chEl.dataset.bar); drag = { type: "key" }; return; }
     var bp = posToBeatPitch(p.x, p.y);
     seekTo(clamp(snapBeat(Math.max(0, bp.beat)), 0, state.totalBeats));
     drag = { type: "seek" };
@@ -708,6 +885,7 @@ $("velRange").addEventListener("change", function(){ autosave(); });
 /* ============ Playback ============ */
 var playing = false, playTimer = 0, schedTimer = 0;
 var playStartCtx = 0, playStartBeat = 0, nextNoteIdx = 0, sortedNotes = [];
+var drumEvents = [], nextDrumIdx = 0;
 function songEndBeat(){
   var end = state.sig * 4;
   state.notes.forEach(function(n){ end = Math.max(end, n.start + n.dur); });
@@ -723,6 +901,10 @@ function startPlayback(fromBeat){
   playStartCtx = AC.currentTime + 0.08;
   nextNoteIdx = 0;
   while (nextNoteIdx < sortedNotes.length && sortedNotes[nextNoteIdx].start < playStartBeat - 0.001) nextNoteIdx++;
+  drumEvents = state.drumOn ? generateDrums() : [];
+  nextDrumIdx = 0;
+  while (nextDrumIdx < drumEvents.length && drumEvents[nextDrumIdx].beat < playStartBeat - 0.001) nextDrumIdx++;
+  if (drumGain) drumGain.gain.value = state.drumVol / 100 * 0.9;
   playing = true;
   $("playBtn").textContent = "⏸";
   schedTimer = setInterval(scheduleAhead, 40);
@@ -744,6 +926,14 @@ function scheduleAhead(){
       })(n.pitch, when);
     }
     nextNoteIdx++;
+  }
+  while (nextDrumIdx < drumEvents.length){
+    var de = drumEvents[nextDrumIdx];
+    var dw = playStartCtx + (de.beat - playStartBeat) * secPerBeat();
+    if (dw > horizon) break;
+    if (dw >= AC.currentTime - 0.05)
+      playDrum(AC, drumGain || master, de.type, Math.max(dw, AC.currentTime), de.vel);
+    nextDrumIdx++;
   }
 }
 function tickPlayhead(){
@@ -795,6 +985,33 @@ function syncControls(){
   var btns = $("modeSeg").querySelectorAll("button");
   btns.forEach(function(b){ b.classList.toggle("on", b.dataset.mode === state.mode); });
   $("accompRow").style.display = state.mode === "accomp" ? "flex" : "none";
+  $("sensRange").value = state.sensitivity;
+  $("sensVal").textContent = state.sensitivity;
+  $("tempoConf").textContent = state.tempoConf == null ? "信頼度 -" :
+    "信頼度 " + Math.round(state.tempoConf * 100) + "%";
+  $("drumToggle").textContent = state.drumOn ? "ON" : "OFF";
+  $("drumToggle").classList.toggle("on", state.drumOn);
+  $("drumStyleSel").value = state.drumStyle;
+  $("drumVolRange").value = state.drumVol;
+  var ks = $("keySel");
+  if (ks && ks.options.length) ks.value = state.keyRoot + ":" + state.keyMode;
+}
+function buildKeyOptions(){
+  var ks = $("keySel"); ks.innerHTML = "";
+  for (var r=0;r<12;r++){
+    var o1 = document.createElement("option");
+    o1.value = r + ":major"; o1.textContent = "キー " + NOTE_NAMES[r];
+    ks.appendChild(o1);
+    var o2 = document.createElement("option");
+    o2.value = r + ":minor"; o2.textContent = "キー " + NOTE_NAMES[r] + "m";
+    ks.appendChild(o2);
+  }
+  var rs = $("chordRootSel"); rs.innerHTML = "";
+  for (var r2=0;r2<12;r2++){
+    var o = document.createElement("option");
+    o.value = r2; o.textContent = NOTE_NAMES[r2];
+    rs.appendChild(o);
+  }
 }
 function setBpm(v, fromTap){
   state.bpm = clamp(Math.round(v), 30, 260);
@@ -851,13 +1068,182 @@ $("modeSeg").addEventListener("click", function(e){
 });
 $("patternSel").addEventListener("change", function(){
   state.pattern = this.value;
-  if (state.mode === "accomp" && state.rawNotes && state.rawNotes.length){
-    pushHistory(); applyMode(); renderRoll(); autosave();
+  if (state.mode === "accomp" && Object.keys(state.chordTrack).length){
+    pushHistory(); regenerateAccomp(); renderRoll(); autosave();
   } else autosave();
+});
+$("panelToggle").addEventListener("click", function(){
+  var d = $("detailRows");
+  var hidden = d.style.display === "none";
+  d.style.display = hidden ? "" : "none";
+  this.textContent = hidden ? "感度・テンポ・コード・ドラム設定を隠す ▲" : "感度・テンポ・コード・ドラム設定 ▼";
 });
 function modeLabel(){
   return state.mode === "melody" ? "メロディだけ" : state.mode === "accomp" ? "伴奏付きアレンジ" : "採譜そのまま";
 }
+/* ============ v2 controls: sensitivity / tempo x2 / rerolls / chords / drums ============ */
+function applyRawNotes(notes, msg){
+  pushHistory();
+  state.rawNotes = notes;
+  applyMode();
+  state.selId = null;
+  renderRoll(); autosave();
+  if (msg) toast(msg);
+}
+$("sensRange").addEventListener("input", function(){
+  state.sensitivity = +this.value;
+  $("sensVal").textContent = state.sensitivity;
+});
+$("sensRange").addEventListener("change", function(){ autosave(); });
+$("reanalyzeBtn").addEventListener("click", function(){
+  if (lastFrames && lastFrames.length){
+    var notes = decodeFrames(sensitivityParams(state.sensitivity));
+    if (!notes.length){ toast("この感度では音が見つかりませんでした"); return; }
+    applyRawNotes(notes, "感度 " + state.sensitivity + " で再解析しました（音符 " + notes.length + "個）");
+    setStatus("感度 <b>" + state.sensitivity + "</b> で再解析しました。音符 " + notes.length +
+      "個（AI採譜 Basic Pitch）。");
+  } else if (lastSamples){
+    /* fallback was used: retry AI, else redo fallback */
+    var btn = this; btn.disabled = true;
+    setStatus("AI採譜（Basic Pitch）を再試行しています…");
+    setProgress(0.15);
+    runBasicPitch(lastSamples, function(p){ setProgress(p); }).then(function(notes){
+      setProgress(null); btn.disabled = false;
+      setEngine("ai", "AI採譜（Basic Pitch）使用中");
+      applyRawNotes(notes, "AI採譜で再解析しました");
+    }).catch(function(){
+      setProgress(null); btn.disabled = false;
+      setEngine("fallback", "簡易採譜（フォールバック）使用中");
+      var notes = postProcessNotes(fallbackTranscribe(lastSamples, 22050));
+      applyRawNotes(notes, "簡易採譜で再解析しました");
+    });
+  } else {
+    toast("先に音源ファイルを選んで採譜してね");
+  }
+});
+function scaleTempo(factor){
+  var newBpm = clamp(Math.round(state.bpm * factor), 30, 260);
+  if (newBpm === state.bpm) return;
+  pushHistory();
+  state.bpm = newBpm;
+  state.rawOffset = state.rawOffset % (60/state.bpm);
+  $("bpmInput").value = state.bpm;
+  if (state.rawNotes && state.rawNotes.length) applyMode();
+  renderRoll(); autosave(); syncControls();
+  toast("BPM " + state.bpm + " にしました");
+  if (playing) startPlayback(state.playBeat);
+}
+$("bpmDouble").addEventListener("click", function(){ scaleTempo(2); });
+$("bpmHalf").addEventListener("click", function(){ scaleTempo(0.5); });
+$("accompReroll").addEventListener("click", function(){
+  if (!Object.keys(state.chordTrack).length){
+    toast("先に採譜するか、定番進行を生成してね"); return;
+  }
+  pushHistory();
+  state.accompSeed++;
+  if (state.mode !== "accomp"){ state.mode = "accomp"; }
+  regenerateAccomp();
+  syncControls(); renderRoll(); autosave();
+  toast("伴奏を振り直しました🎲");
+});
+$("chordReroll").addEventListener("click", function(){
+  pushHistory();
+  state.chordSeed++;
+  if (state.rawNotes && state.rawNotes.length){
+    state.chordTrack = autoChords(rawToBeats(), state.chordSeed);
+  } else {
+    generateProgression();
+  }
+  syncChordNames();
+  if (state.mode === "accomp") regenerateAccomp();
+  syncControls(); renderRoll(); autosave();
+  toast("コード進行を振り直しました🎲");
+});
+$("keySel").addEventListener("change", function(){
+  var parts = this.value.split(":");
+  state.keyRoot = +parts[0]; state.keyMode = parts[1];
+  autosave();
+});
+$("progGenBtn").addEventListener("click", function(){
+  pushHistory();
+  state.chordSeed++;
+  generateProgression();
+  if (state.mode !== "accomp") state.mode = "accomp";
+  regenerateAccomp();
+  syncControls(); renderRoll(); autosave();
+  toast("キー " + NOTE_NAMES[state.keyRoot] + (state.keyMode === "minor" ? "m" : "") +
+        " の定番進行を生成しました");
+  scrollToBeat(0, 62);
+});
+$("drumToggle").addEventListener("click", function(){
+  ensureAudio();
+  state.drumOn = !state.drumOn;
+  syncControls(); autosave();
+  toast(state.drumOn ? "ドラムON🥁 ▶で再生すると鳴ります" : "ドラムOFF");
+  if (playing) startPlayback(state.playBeat);
+});
+$("drumStyleSel").addEventListener("change", function(){
+  state.drumStyle = this.value; autosave();
+  if (playing) startPlayback(state.playBeat);
+});
+$("drumVolRange").addEventListener("input", function(){
+  state.drumVol = +this.value;
+  if (drumGain) drumGain.gain.value = state.drumVol / 100 * 0.9;
+});
+$("drumVolRange").addEventListener("change", function(){ autosave(); });
+$("drumReroll").addEventListener("click", function(){
+  state.drumSeed++;
+  if (!state.drumOn){ state.drumOn = true; syncControls(); }
+  autosave();
+  toast("ドラムパターンを振り直しました🎲");
+  if (playing) startPlayback(state.playBeat);
+  else { ensureAudio(); playDrum(AC, drumGain || master, "kick", AC.currentTime+0.02, 110);
+         playDrum(AC, drumGain || master, "snare", AC.currentTime+0.22, 110); }
+});
+/* --- Chord sheet --- */
+var chordSheetBar = 0;
+function diatonicChords(){
+  var scale = state.keyMode === "major"
+    ? [[0,""],[2,"m"],[4,"m"],[5,""],[7,""],[9,"m"],[11,"dim"]]
+    : [[0,"m"],[2,"dim"],[3,""],[5,"m"],[7,"m"],[8,""],[10,""]];
+  return scale.map(function(st){ return mkChord(state.keyRoot + st[0], st[1]); });
+}
+function openChordSheet(bar){
+  chordSheetBar = bar;
+  var cur = state.chordTrack[bar];
+  $("chordSheetTitle").textContent = (bar+1) + "小節目のコード" + (cur ? "（現在 " + cur.name + "）" : "");
+  var box = $("chordCands"); box.innerHTML = "";
+  var cands = diatonicChords();
+  /* secondary dominants + common borrowings */
+  [2,4,7,9].forEach(function(iv){ cands.push(mkChord(state.keyRoot+iv, "7")); });
+  cands.push(mkChord(state.keyRoot+5, "maj7"), mkChord(state.keyRoot+7, "sus4"),
+             mkChord(state.keyRoot+10, ""), mkChord(state.keyRoot+8, ""));
+  var seen = {};
+  cands.forEach(function(ch){
+    if (seen[ch.name]) return; seen[ch.name] = true;
+    var b = document.createElement("button");
+    b.className = "chordChip" + (cur && cur.name === ch.name ? " on" : "");
+    b.textContent = ch.name;
+    b.addEventListener("click", function(){ setChord(bar, ch); });
+    box.appendChild(b);
+  });
+  if (cur){ $("chordRootSel").value = cur.root; $("chordSufSel").value = cur.suf; }
+  $("chordSheet").classList.add("show");
+}
+function setChord(bar, chord){
+  pushHistory();
+  if (chord) state.chordTrack[bar] = chord; else delete state.chordTrack[bar];
+  syncChordNames();
+  if (state.mode === "accomp") regenerateAccomp();
+  $("chordSheet").classList.remove("show");
+  renderRoll(); autosave();
+  toast((bar+1) + "小節目を " + (chord ? chord.name : "コードなし") + " にしました");
+}
+$("chordApplyBtn").addEventListener("click", function(){
+  setChord(chordSheetBar, mkChord(+$("chordRootSel").value, $("chordSufSel").value));
+});
+$("chordClearBtn").addEventListener("click", function(){ setChord(chordSheetBar, null); });
+
 </script>
 <script>
 /* ============ DSP helpers ============ */
@@ -904,77 +1290,265 @@ function onsetEnvelope(samples, sr){
     for (var k=0;k<N/2;k++) mag[k] = Math.log(1 + Math.hypot(re[k], im[k]) * 8);
     if (prev){
       var flux = 0;
-      for (var k2=2;k2<N/2;k2++){ var d = mag[k2]-prev[k2]; if (d>0) flux += d; }
+      for (var k2=2;k2<N/2;k2++){
+        var d = mag[k2]-prev[k2];
+        if (d>0) flux += d * (1.1/(1+k2/64) + 0.55);   /* favour kick/bass bands */
+      }
       env[f] = flux;
     }
     prev = mag;
   }
   return { env: env, hopSec: hop/sr };
 }
-function detectTempo(samples, sr){
-  var oe = onsetEnvelope(samples, sr);
-  var env = oe.env, hopSec = oe.hopSec;
-  var mean = 0; for (var i=0;i<env.length;i++) mean += env[i];
-  mean /= Math.max(1, env.length);
-  var x = new Float32Array(env.length);
-  for (var j=0;j<env.length;j++) x[j] = Math.max(0, env[j] - mean*0.7);
-  var best = null;
-  for (var bpm=40; bpm<=208; bpm+=0.25){
-    var lag = 60/bpm/hopSec;
-    if (lag < 2 || lag >= x.length/2) continue;
-    var sum = 0, cnt = 0, li = Math.floor(lag), lf = lag - li;
+function combScore(x, lag){
+  /* autocorrelation at lag, 2*lag, 3*lag + comb (beat-grid) energy */
+  function acf(l){
+    var li = Math.floor(l), lf = l - li, sum = 0, cnt = 0;
     for (var t=0; t+li+1<x.length; t++){
       sum += x[t] * (x[t+li]*(1-lf) + x[t+li+1]*lf); cnt++;
     }
-    var score = sum/Math.max(1,cnt);
-    /* gentle preference for the 70-160 range to avoid octave errors */
-    var pref = Math.exp(-Math.pow(Math.log2(bpm/112), 2) / 1.7);
-    score *= (0.72 + 0.28*pref);
-    if (!best || score > best.score) best = { bpm: bpm, score: score, lag: lag };
+    return sum / Math.max(1, cnt);
   }
-  if (!best) return { bpm: 96, offset: 0 };
-  /* refine: also test half/double with raw score, keep in singable range */
-  var bpm = best.bpm;
-  while (bpm < 62) bpm *= 2;
-  while (bpm > 184) bpm /= 2;
-  /* beat phase: offset that maximises onset energy on beats */
-  var beatFrames = 60/bpm/hopSec;
-  var bestPhase = 0, bestPhaseScore = -1;
-  for (var ph=0; ph<beatFrames; ph+=0.5){
-    var s = 0;
-    for (var bt=ph; bt<x.length; bt+=beatFrames){
-      var idx = Math.round(bt);
-      s += (x[idx]||0) + 0.5*((x[idx-1]||0)+(x[idx+1]||0));
+  var a1 = acf(lag), a2 = acf(lag*2), a3 = acf(lag*3), ah = acf(lag/2);
+  return a1 + 0.45*a2 + 0.18*a3 - 0.38*ah;
+}
+function dpBeatTrack(x, hopSec, bpm){
+  /* Ellis-style DP: maximise onset energy on beats with period constraint */
+  var period = 60/bpm/hopSec;
+  var N = x.length;
+  var score = new Float32Array(N), prev = new Int32Array(N);
+  var lo = Math.max(2, Math.round(period*0.72)), hi = Math.round(period*1.42);
+  for (var t=0;t<N;t++){
+    var best = -1e18, bestP = -1;
+    var from = Math.max(0, t-hi), to = t-lo;
+    for (var q=from;q<=to;q++){
+      var ratio = (t-q)/period;
+      var pen = -6.0 * Math.pow(Math.log(ratio), 2);
+      var v = score[q] + pen;
+      if (v > best){ best = v; bestP = q; }
     }
-    if (s > bestPhaseScore){ bestPhaseScore = s; bestPhase = ph; }
+    if (bestP < 0){ score[t] = x[t]; prev[t] = -1; }
+    else { score[t] = x[t] + best; prev[t] = bestP; }
   }
-  return { bpm: Math.round(bpm), offset: (bestPhase*hopSec + 0.065) % (60/bpm) };
+  var endT = N-1, endScore = -1e18;
+  for (var t2=Math.max(0,N-Math.ceil(period*2)); t2<N; t2++)
+    if (score[t2] > endScore){ endScore = score[t2]; endT = t2; }
+  var beats = [];
+  for (var c=endT; c>=0; c=prev[c]){ beats.push(c); if (prev[c] < 0) break; }
+  beats.reverse();
+  return beats;
+}
+function detectTempo(samples, sr){
+  var oe = onsetEnvelope(samples, sr);
+  var env = oe.env, hopSec = oe.hopSec;
+  var mean = 0, i;
+  for (i=0;i<env.length;i++) mean += env[i];
+  mean /= Math.max(1, env.length);
+  var x = new Float32Array(env.length);
+  var xmax = 0;
+  for (i=0;i<env.length;i++){ x[i] = Math.max(0, env[i] - mean*0.65); if (x[i]>xmax) xmax=x[i]; }
+  if (xmax > 0) for (i=0;i<x.length;i++) x[i] /= xmax;
+  var cands = [];
+  for (var bpm=40; bpm<=208; bpm+=0.25){
+    var lag = 60/bpm/hopSec;
+    if (lag < 4 || lag >= x.length/3) continue;
+    var score = combScore(x, lag);
+    var pref = Math.exp(-Math.pow(Math.log2(bpm/112), 2) / 1.9);
+    cands.push({ bpm: bpm, score: score * (0.42 + 0.58*pref), raw: score, pref: pref });
+  }
+  if (!cands.length) return { bpm: 96, offset: 0, conf: 0.2, env: x, hopSec: hopSec };
+  cands.sort(function(a,b){ return b.score - a.score; });
+  /* DP beat tracking on top candidates, pick best mean onset-on-beat */
+  var tried = [], best = null;
+  for (var ci=0; ci<cands.length && tried.length<5; ci++){
+    var cb = cands[ci].bpm;
+    if (tried.some(function(t){ return Math.abs(Math.log2(cb/t)) < 0.06; })) continue;
+    tried.push(cb);
+    var beats = dpBeatTrack(x, hopSec, cb);
+    if (beats.length < 4) continue;
+    var onBeat = 0;
+    beats.forEach(function(bt){ onBeat += x[bt] || 0; });
+    onBeat /= beats.length;
+    var intervals = [];
+    for (var bi=1;bi<beats.length;bi++) intervals.push((beats[bi]-beats[bi-1])*hopSec);
+    intervals.sort(function(a,b){ return a-b; });
+    var medIv = intervals[Math.floor(intervals.length/2)] || 60/cb;
+    var dpBpm = 60/medIv;
+    var total = cands[ci].score * 0.85 + onBeat * (0.35 + 0.55*cands[ci].pref);
+    if (!best || total > best.total)
+      best = { bpm: dpBpm, beats: beats, onBeat: onBeat, total: total, candScore: cands[ci].score };
+  }
+  if (!best) best = { bpm: cands[0].bpm, beats: [], onBeat: 0, total: 0, candScore: cands[0].score };
+  var bpmF = best.bpm;
+  while (bpmF < 62) bpmF *= 2;
+  while (bpmF > 184) bpmF /= 2;
+  /* phase/offset from DP beats (median phase), fallback grid search */
+  var beatSec = 60/bpmF, offset = 0;
+  if (best.beats.length >= 4){
+    var phases = best.beats.map(function(bt){
+      var t = bt*hopSec; return ((t % beatSec) + beatSec) % beatSec;
+    }).sort(function(a,b){ return a-b; });
+    offset = phases[Math.floor(phases.length/2)];
+    /* circular fix: if phases wrap around 0, shift */
+    if (phases[phases.length-1] - phases[0] > beatSec*0.7){
+      var shifted = phases.map(function(p){ return p < beatSec/2 ? p+beatSec : p; })
+                          .sort(function(a,b){ return a-b; });
+      offset = shifted[Math.floor(shifted.length/2)] % beatSec;
+    }
+  } else {
+    var beatFrames = beatSec/hopSec, bs = -1;
+    for (var ph=0; ph<beatFrames; ph+=0.5){
+      var s2 = 0;
+      for (var bt2=ph; bt2<x.length; bt2+=beatFrames){
+        var idx = Math.round(bt2);
+        s2 += (x[idx]||0) + 0.5*((x[idx-1]||0)+(x[idx+1]||0));
+      }
+      if (s2 > bs){ bs = s2; offset = ph*hopSec; }
+    }
+  }
+  /* confidence: separation from runner-up + on-beat strength */
+  var runner = cands.length > 1 ? cands[1].score : 0;
+  var sep = cands[0].score > 0 ? clamp((cands[0].score-runner)/cands[0].score, 0, 1) : 0;
+  var conf = clamp(0.25 + sep*0.9 + best.onBeat*0.55, 0.05, 0.97);
+  return { bpm: Math.round(bpmF), offset: (offset + 0.02) % beatSec, conf: conf,
+           env: x, hopSec: hopSec };
+}
+/* Refine tempo using transcribed note onsets (IOI + comb over onset times) */
+function refineTempoWithNotes(notes, tempo){
+  if (!notes || notes.length < 8) return tempo;
+  var onsets = notes.map(function(n){
+    return { t: n.start, w: (0.4 + (n.amp||0.5)) * (n.pitch != null && n.pitch < 55 ? 1.8 : 1) };
+  })
+                    .sort(function(a,b){ return a.t-b.t; });
+  var dur = onsets[onsets.length-1].t + 1;
+  function combAt(bpm){
+    var beat = 60/bpm, bestPhase = 0, bestScore = -1;
+    for (var ph=0; ph<beat; ph+=beat/24){
+      var s = 0;
+      onsets.forEach(function(o){
+        var rel = ((o.t - ph) % beat + beat) % beat;
+        var d = Math.min(rel, beat-rel);
+        s += o.w * Math.exp(-Math.pow(d/0.045, 2));
+        var rel2 = ((o.t - ph) % (beat/2) + beat/2) % (beat/2);
+        var d2 = Math.min(rel2, beat/2-rel2);
+        s += o.w * 0.35 * Math.exp(-Math.pow(d2/0.045, 2));
+      });
+      if (s > bestScore){ bestScore = s; bestPhase = ph; }
+    }
+    return { score: bestScore / Math.max(1, dur/beat), phase: bestPhase };
+  }
+  var base = tempo.bpm;
+  var variants = [base, base*2, base/2, base*1.5, base/1.5, base*4/3, base*3/4];
+  var results = [];
+  variants.forEach(function(v){
+    if (v < 40 || v > 220) return;
+    var r = combAt(v);
+    var pref = Math.exp(-Math.pow(Math.log2(v/112), 2) / 1.9);
+    results.push({ bpm: v, score: r.score * (0.72 + 0.28*pref), phase: r.phase });
+  });
+  /* fine search around audio estimate */
+  for (var f=0.92; f<=1.085; f+=0.01){
+    var v2 = base*f, r2 = combAt(v2);
+    results.push({ bpm: v2, score: r2.score * 0.98, phase: r2.phase });
+  }
+  results.sort(function(a,b){ return b.score-a.score; });
+  var top = results[0];
+  if (!top) return tempo;
+  var bpmF = top.bpm;
+  while (bpmF < 62) bpmF *= 2;
+  while (bpmF > 184) bpmF /= 2;
+  var changed = Math.abs(Math.log2(bpmF/base)) > 0.04;
+  return { bpm: Math.round(bpmF),
+           offset: top.phase % (60/bpmF),
+           conf: clamp(Math.max(tempo.conf||0.3, changed ? 0.62 : (tempo.conf||0.3)+0.12), 0.05, 0.97),
+           env: tempo.env, hopSec: tempo.hopSec };
 }
 
-/* ============ Basic Pitch (Spotify, TF.js) ============ */
+/* ============ Basic Pitch (Spotify, TF.js) ============
+   Model verified against @spotify/basic-pitch@1.0.1 package:
+   - model/model.json is format "graph-model" -> tf.loadGraphModel (not Layers)
+   - weights shard "group1-shard1of1.bin" sits next to model.json (relative path)
+   - signature input [batch, 43844, 1], outputs Identity_1=frames, Identity_2=onsets
+   Multiple CDN mirrors + backend fallback + warmup verification so a single
+   CDN/backend failure no longer silently drops to the fallback transcriber. */
 var tfLoading = null, bpModel = null;
+var BP_CDNS = [
+  "https://cdn.jsdelivr.net/npm/@spotify/basic-pitch@1.0.1/model/model.json",
+  "https://unpkg.com/@spotify/basic-pitch@1.0.1/model/model.json"
+];
+var TF_CDNS = [
+  "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js",
+  "https://unpkg.com/@tensorflow/tfjs@3.21.0/dist/tf.min.js",
+  "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"
+];
 function loadScript(src){
   return new Promise(function(res, rej){
     var s = document.createElement("script");
-    s.src = src; s.onload = res; s.onerror = function(){ rej(new Error("load fail")); };
+    var timer = setTimeout(function(){ rej(new Error("timeout: " + src)); }, 25000);
+    s.src = src;
+    s.onload = function(){ clearTimeout(timer); res(); };
+    s.onerror = function(){ clearTimeout(timer); rej(new Error("load fail: " + src)); };
     document.head.appendChild(s);
   });
+}
+function tryLoadTf(idx){
+  if (window.tf) return Promise.resolve(window.tf);
+  if (idx >= TF_CDNS.length) return Promise.reject(new Error("TensorFlow.jsを読み込めませんでした"));
+  return loadScript(TF_CDNS[idx]).then(function(){
+    if (!window.tf) throw new Error("tf global missing");
+    return window.tf;
+  }).catch(function(){ return tryLoadTf(idx+1); });
+}
+function tryLoadModel(idx){
+  if (idx >= BP_CDNS.length) return Promise.reject(new Error("Basic Pitchモデルを読み込めませんでした"));
+  return window.tf.loadGraphModel(BP_CDNS[idx]).catch(function(){ return tryLoadModel(idx+1); });
+}
+function warmupModel(model){
+  var tf = window.tf;
+  var input = tf.zeros([1, 43844, 1]);
+  var out;
+  try { out = model.execute(input, ["Identity_1", "Identity_2"]); }
+  catch(e){ input.dispose(); throw e; }
+  var ok = out && out.length === 2 && out[0].shape[2] === 88 && out[1].shape[2] === 88;
+  out.forEach(function(t){ t.dispose(); });
+  input.dispose();
+  if (!ok) throw new Error("モデル出力の形が想定と違います");
 }
 function loadBasicPitch(onProg){
   if (bpModel) return Promise.resolve(bpModel);
   if (!tfLoading){
-    tfLoading = loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js")
-      .then(function(){
-        if (onProg) onProg(0.15);
-        return window.tf.loadGraphModel(
-          "https://cdn.jsdelivr.net/npm/@spotify/basic-pitch@1.0.1/model/model.json");
-      })
-      .then(function(m){ bpModel = m; return m; })
-      .catch(function(err){ tfLoading = null; throw err; });
+    setEngine("loading", "AI採譜（Basic Pitch）読み込み中…");
+    tfLoading = tryLoadTf(0).then(function(tf){
+      if (onProg) onProg(0.12);
+      return tf.ready().then(function(){
+        /* prefer WebGL, fall back to CPU if it misbehaves on this device */
+        return tf.setBackend("webgl").then(function(){ return tf.ready(); })
+          .catch(function(){ return tf.setBackend("cpu").then(function(){ return tf.ready(); }); });
+      });
+    }).then(function(){
+      if (onProg) onProg(0.15);
+      return tryLoadModel(0);
+    }).then(function(model){
+      try { warmupModel(model); }
+      catch(e){
+        /* WebGL execution failed: retry once on CPU backend */
+        return window.tf.setBackend("cpu").then(function(){ return window.tf.ready(); })
+          .then(function(){ warmupModel(model); return model; });
+      }
+      return model;
+    }).then(function(model){
+      bpModel = model;
+      setEngine("ai", "AI採譜（Basic Pitch）使用中");
+      return model;
+    }).catch(function(err){
+      tfLoading = null;
+      setEngine("fallback", "簡易採譜（フォールバック）使用中");
+      throw err;
+    });
   }
   return tfLoading;
 }
-/* Reimplementation of basic-pitch windowing against the TF.js graph model. */
+var lastFrames = null, lastOnsets = null, lastSamples = null;
 function runBasicPitch(samples, onProg){
   return loadBasicPitch(onProg).then(function(model){
     var tf = window.tf;
@@ -988,7 +1562,6 @@ function runBasicPitch(samples, onProg){
     var maxFrames = Math.floor(samples.length * FPS / SR);
     var chain = Promise.resolve();
     var totalOut = 0;
-    var WINDOW_OFFSET = (FFT_HOP/SR) * (FPS*2 - WIN/FFT_HOP) + 0.0018;
     for (var w=0; w<nWin; w++){
       (function(w){
         chain = chain.then(function(){
@@ -998,8 +1571,7 @@ function runBasicPitch(samples, onProg){
           var input = tf.tensor(seg, [1, WIN, 1]);
           var out = model.execute(input, ["Identity_1", "Identity_2"]);
           var fr = out[0], on = out[1];
-          var shape = fr.shape;               // [1, T, 88]
-          var T = shape[1];
+          var T = fr.shape[1];
           var frS = fr.slice([0,15,0],[1,T-30,88]).reshape([T-30,88]);
           var onS = on.slice([0,15,0],[1,T-30,88]).reshape([T-30,88]);
           return Promise.all([frS.array(), onS.array()]).then(function(arrs){
@@ -1008,45 +1580,193 @@ function runBasicPitch(samples, onProg){
             totalOut += take;
             input.dispose(); fr.dispose(); on.dispose(); frS.dispose(); onS.dispose();
             if (onProg) onProg(0.2 + 0.75 * (w+1)/nWin);
+            return tf.nextFrame();
           });
         });
       })(w);
     }
     return chain.then(function(){
-      return notesFromFrames(frames, onsets, FFT_HOP/SR, WINDOW_OFFSET, FPS*2);
+      lastFrames = frames; lastOnsets = onsets;
+      return decodeFrames(sensitivityParams(state.sensitivity));
     });
   });
 }
-function notesFromFrames(frames, onsets, frameSec, winOffset, framesPerWin){
-  var notes = [], T = frames.length;
-  if (!T) return notes;
-  var ON_TH = 0.42, FR_TH = 0.32;
-  for (var p=0; p<88; p++){
-    var t = 0;
-    while (t < T){
-      var on = onsets[t][p], fr = frames[t][p];
-      var isOnset = on > ON_TH && fr > FR_TH &&
-        (t === 0 || on >= onsets[t-1][p]) && (t+1 >= T || on >= onsets[t+1][p]);
-      if (!isOnset){ t++; continue; }
-      var start = t, amp = on, end = t+1, lowRun = 0;
-      while (end < T){
-        if (frames[end][p] > FR_TH){ lowRun = 0; amp = Math.max(amp, frames[end][p]*0.9); }
-        else { lowRun++; if (lowRun > 4) break; }
-        if (end > start+3 && onsets[end][p] > 0.62 && onsets[end][p] > onsets[end-1][p]) break;
-        end++;
-      }
-      end -= lowRun;
-      var durF = end - start;
-      if (durF >= 4){
-        var st = start*frameSec - winOffset*Math.floor(start/framesPerWin);
-        notes.push({ start: Math.max(0, st), dur: Math.max(0.07, durF*frameSec),
-                     pitch: p + 21, amp: clamp(amp, 0.1, 1) });
-      }
-      t = Math.max(end, start+2);
+function sensitivityParams(sens){
+  var t = clamp(sens, 0, 100) / 100;         // 0 = strict, 1 = sensitive
+  return {
+    onsetThresh: 0.68 - t * 0.46,            // 0.68 .. 0.22
+    frameThresh: 0.46 - t * 0.30,            // 0.46 .. 0.16
+    minNoteLen: Math.round(11 - t * 7)       // frames: 11 .. 4
+  };
+}
+function decodeFrames(params){
+  if (!lastFrames || !lastFrames.length) return [];
+  var notes = outputToNotesPoly(lastFrames, lastOnsets,
+    params.onsetThresh, params.frameThresh, params.minNoteLen);
+  return postProcessNotes(notes);
+}
+/* Port of @spotify/basic-pitch outputToNotesPoly + noteFramesToTime
+   (inferred onsets + melodia trick), the official note-decoding algorithm. */
+function modelFrameToTime(frame){
+  var FFT_HOP = 256, SR = 22050, ANNOT_N_FRAMES = 172, AUDIO_N_SAMPLES = 43844;
+  var WINDOW_OFFSET = (FFT_HOP/SR) * (ANNOT_N_FRAMES - AUDIO_N_SAMPLES/FFT_HOP) + 0.0018;
+  return frame * FFT_HOP / SR - WINDOW_OFFSET * Math.floor(frame / ANNOT_N_FRAMES);
+}
+function outputToNotesPoly(framesIn, onsetsIn, onsetThresh, frameThresh, minNoteLen){
+  var nFrames = framesIn.length;
+  if (!nFrames) return [];
+  var frames = framesIn, onsets = onsetsIn;
+  /* inferred onsets from frame diffs (nDiff=2) */
+  var inferred = [];
+  var onsetMax = 0, diffMax = 0;
+  var diffs = [];
+  var t, p;
+  for (t=0;t<nFrames;t++){
+    var row = new Array(88);
+    for (p=0;p<88;p++){
+      var d1 = t>=1 ? frames[t][p]-frames[t-1][p] : 0;
+      var d2 = t>=2 ? frames[t][p]-frames[t-2][p] : 0;
+      var d = Math.max(0, Math.min(d1, d2));
+      if (t < 2) d = 0;
+      row[p] = d;
+      if (d > diffMax) diffMax = d;
+      if (onsets[t][p] > onsetMax) onsetMax = onsets[t][p];
     }
+    diffs.push(row);
   }
-  notes.sort(function(a,b){ return a.start - b.start || b.pitch - a.pitch; });
-  return notes;
+  var scale = diffMax > 0 ? onsetMax / diffMax : 0;
+  for (t=0;t<nFrames;t++){
+    var irow = new Array(88);
+    for (p=0;p<88;p++) irow[p] = Math.max(onsets[t][p], diffs[t][p]*scale);
+    inferred.push(irow);
+  }
+  /* relative maxima peaks above threshold, latest first */
+  var starts = [];
+  for (t=0;t<nFrames;t++) for (p=0;p<88;p++){
+    var v = inferred[t][p];
+    if (v <= onsetThresh) continue;
+    if (t>0 && inferred[t-1][p] >= v) continue;
+    if (t<nFrames-1 && inferred[t+1][p] > v) continue;
+    starts.push([t, p]);
+  }
+  starts.reverse();
+  var remaining = frames.map(function(r){ return r.slice(); });
+  var energyTolerance = 11;
+  var events = [];
+  function traceNote(startIdx, freqIdx, forward){
+    var i = startIdx, k = 0;
+    if (forward){
+      i = startIdx + 1;
+      while (i < nFrames-1 && k < energyTolerance){
+        if (remaining[i][freqIdx] < frameThresh) k++; else k = 0;
+        remaining[i][freqIdx] = 0;
+        if (freqIdx < 87) remaining[i][freqIdx+1] = 0;
+        if (freqIdx > 0) remaining[i][freqIdx-1] = 0;
+        i++;
+      }
+      return i - 1 - k;
+    }
+    i = startIdx - 1;
+    while (i > 0 && k < energyTolerance){
+      if (remaining[i][freqIdx] < frameThresh) k++; else k = 0;
+      remaining[i][freqIdx] = 0;
+      if (freqIdx < 87) remaining[i][freqIdx+1] = 0;
+      if (freqIdx > 0) remaining[i][freqIdx-1] = 0;
+      i--;
+    }
+    return i + 1 + k;
+  }
+  starts.forEach(function(sp){
+    var startIdx = sp[0], freqIdx = sp[1];
+    if (startIdx >= nFrames-1) return;
+    var i = startIdx + 1, k = 0;
+    while (i < nFrames-1 && k < energyTolerance){
+      if (remaining[i][freqIdx] < frameThresh) k++; else k = 0;
+      i++;
+    }
+    i -= k;
+    if (i - startIdx <= minNoteLen) return;
+    for (var j=startIdx;j<i;j++){
+      remaining[j][freqIdx] = 0;
+      if (freqIdx < 87) remaining[j][freqIdx+1] = 0;
+      if (freqIdx > 0) remaining[j][freqIdx-1] = 0;
+    }
+    var amp = 0;
+    for (var j2=startIdx;j2<i;j2++) amp += frames[j2][freqIdx];
+    amp /= (i - startIdx);
+    events.push({ startFrame: startIdx, endFrame: i, pitch: freqIdx + 21, amp: amp });
+  });
+  /* melodia trick: recover strong leftover energy as notes.
+     Candidate cells pre-sorted so long songs stay fast. */
+  var cands = [];
+  for (t=0;t<nFrames;t++) for (p=0;p<88;p++)
+    if (remaining[t][p] > frameThresh) cands.push([remaining[t][p], t, p]);
+  cands.sort(function(a,b){ return b[0]-a[0]; });
+  for (var ci2=0; ci2<cands.length; ci2++){
+    var gi = cands[ci2][1], gp = cands[ci2][2];
+    if (remaining[gi][gp] <= frameThresh) continue;
+    remaining[gi][gp] = 0;
+    if (gp < 87) remaining[gi][gp+1] = 0;
+    if (gp > 0) remaining[gi][gp-1] = 0;
+    var iEnd = traceNote(gi, gp, true);
+    var iStart = traceNote(gi, gp, false);
+    if (iEnd - iStart <= minNoteLen) continue;
+    var amp2 = 0;
+    for (var j3=iStart;j3<iEnd;j3++) amp2 += frames[j3][gp];
+    amp2 /= Math.max(1, iEnd-iStart);
+    events.push({ startFrame: iStart, endFrame: iEnd, pitch: gp + 21, amp: amp2 });
+  }
+  return events.map(function(e){
+    var st = modelFrameToTime(e.startFrame);
+    var en = modelFrameToTime(e.endFrame);
+    return { start: Math.max(0, st), dur: Math.max(0.05, en - st),
+             pitch: e.pitch, amp: clamp(e.amp, 0.05, 1) };
+  }).sort(function(a,b){ return a.start-b.start || b.pitch-a.pitch; });
+}
+/* Post-processing: merge duplicates, drop ghosts / isolated off-key notes */
+function postProcessNotes(notes){
+  if (!notes.length) return notes;
+  var sorted = notes.slice().sort(function(a,b){ return a.start-b.start || a.pitch-b.pitch; });
+  /* merge same-pitch notes separated by tiny gaps; drop overlaps */
+  var merged = [];
+  sorted.forEach(function(n){
+    var prev = null;
+    for (var i=merged.length-1;i>=0;i--)
+      if (merged[i].pitch === n.pitch){ prev = merged[i]; break; }
+    if (prev && n.start - (prev.start + prev.dur) < 0.07){
+      var end = Math.max(prev.start + prev.dur, n.start + n.dur);
+      prev.dur = end - prev.start;
+      prev.amp = Math.max(prev.amp, n.amp);
+    } else merged.push({ start:n.start, dur:n.dur, pitch:n.pitch, amp:n.amp });
+  });
+  /* drop very short weak notes */
+  merged = merged.filter(function(n){ return n.dur >= 0.055 || n.amp > 0.55; });
+  /* octave ghosts: weaker/shorter note exactly +12 above a strong note */
+  merged = merged.filter(function(n){
+    return !merged.some(function(m){
+      return m !== n && m.pitch === n.pitch - 12 &&
+        Math.abs(m.start - n.start) < 0.06 && m.amp > n.amp * 1.25 && m.dur >= n.dur * 0.8;
+    });
+  });
+  /* isolated off-key suppression */
+  if (merged.length >= 24){
+    var key = estimateKeyInfo(merged.map(function(n){
+      return { pitch: n.pitch, dur: n.dur, amp: n.amp };
+    }));
+    var scalePcs = {};
+    (key.mode === "major" ? [0,2,4,5,7,9,11] : [0,2,3,5,7,8,10]).forEach(function(iv){
+      scalePcs[(key.root + iv) % 12] = true;
+    });
+    merged = merged.filter(function(n){
+      if (scalePcs[n.pitch % 12]) return true;
+      if (n.dur >= 0.28 || n.amp > 0.6) return true;
+      var neighbours = merged.filter(function(m){
+        return m !== n && m.pitch % 12 === n.pitch % 12 && Math.abs(m.start - n.start) < 1.2;
+      }).length;
+      return neighbours >= 2;
+    });
+  }
+  return merged.sort(function(a,b){ return a.start-b.start || b.pitch-a.pitch; });
 }
 
 /* Fallback transcription (spectral peaks) if the AI model cannot load */
@@ -1123,36 +1843,88 @@ function extractMelody(beatNotes){
   var end = 0;
   beatNotes.forEach(function(n){ end = Math.max(end, n.start+n.dur); });
   var steps = Math.ceil(end/step);
-  var line = [];   // pitch per step or null
+  /* candidates per step: active notes (deduped by pitch) + rest */
+  var candPerStep = [];
   for (var s=0; s<steps; s++){
-    var t = s*step + step/2, best = null, bestScore = -1;
+    var t = s*step + step/2, byPitch = {};
     for (var i=0;i<beatNotes.length;i++){
       var n = beatNotes[i];
       if (n.start <= t && t < n.start + n.dur){
-        /* melody tends to be the top prominent line */
-        var score = n.pitch + n.amp*14 - (n.pitch < 48 ? 26 : 0);
-        if (score > bestScore){ bestScore = score; best = n; }
+        var onset = Math.abs(n.start - s*step) < step*0.75;
+        var cur = byPitch[n.pitch];
+        if (!cur || n.amp > cur.amp)
+          byPitch[n.pitch] = { pitch: n.pitch, amp: n.amp, onset: onset, dur: n.dur };
+        else if (onset) cur.onset = true;
       }
     }
-    line.push(best ? { pitch: best.pitch, amp: best.amp } : null);
+    var cands = Object.keys(byPitch).map(function(k){ return byPitch[k]; });
+    cands.sort(function(a,b){ return b.pitch-a.pitch; });
+    candPerStep.push(cands.slice(0, 8));
   }
-  /* smooth: remove 1-step blips that differ from both neighbours */
-  for (var s2=1; s2<steps-1; s2++){
-    if (line[s2] && line[s2-1] && line[s2+1] &&
-        line[s2-1].pitch === line[s2+1].pitch && line[s2].pitch !== line[s2-1].pitch)
-      line[s2] = line[s2-1];
+  /* Viterbi: reward loud/high/continuous line, penalise jumps & bass */
+  var REST = { pitch: -1, amp: 0 };
+  var prevStates = null;
+  var backpointers = [];
+  function emission(c){
+    if (c.pitch < 0) return -0.55;
+    var e = c.amp * 2.6 + (c.pitch - 60) * 0.045;
+    if (c.pitch < 50) e -= (50 - c.pitch) * 0.16;
+    if (c.pitch > 88) e -= (c.pitch - 88) * 0.08;
+    if (c.onset) e += 0.55;
+    return e;
   }
-  var out = [], cur = null;
-  for (var s3=0; s3<=steps; s3++){
-    var cell = s3 < steps ? line[s3] : null;
-    if (cur && (!cell || cell.pitch !== cur.pitch)){
-      out.push(mkNote(cur.start, (s3*step) - cur.start, cur.pitch, 55 + cur.amp*65, "melody"));
-      cur = null;
+  function transition(a, b){
+    if (a.pitch < 0 && b.pitch < 0) return 0.1;
+    if (a.pitch < 0 || b.pitch < 0) return -0.35;
+    var iv = Math.abs(b.pitch - a.pitch);
+    if (iv === 0) return 1.15;
+    if (iv <= 2) return 0.75;
+    if (iv <= 4) return 0.4;
+    if (iv <= 7) return 0.05;
+    if (iv === 12) return -0.5;
+    return -0.35 - iv * 0.09;
+  }
+  for (var s2=0; s2<steps; s2++){
+    var cands2 = candPerStep[s2].concat([REST]);
+    var states = cands2.map(function(c, ci){
+      var em = emission(c);
+      if (!prevStates) return { cand: c, score: em, back: -1 };
+      var best = -1e18, bestIdx = 0;
+      prevStates.forEach(function(ps, pi){
+        var v = ps.score + transition(ps.cand, c);
+        if (v > best){ best = v; bestIdx = pi; }
+      });
+      return { cand: c, score: best + em, back: bestIdx };
+    });
+    backpointers.push(states);
+    prevStates = states;
+  }
+  var line = new Array(steps);
+  var idx = 0;
+  prevStates.forEach(function(st, i){ if (st.score > prevStates[idx].score) idx = i; });
+  for (var s3=steps-1; s3>=0; s3--){
+    var st2 = backpointers[s3][idx];
+    line[s3] = st2.cand.pitch < 0 ? null : { pitch: st2.cand.pitch, amp: st2.cand.amp };
+    idx = st2.back;
+  }
+  /* remove 1-step blips between identical neighbours */
+  for (var s4=1; s4<steps-1; s4++){
+    if (line[s4] && line[s4-1] && line[s4+1] &&
+        line[s4-1].pitch === line[s4+1].pitch && line[s4].pitch !== line[s4-1].pitch)
+      line[s4] = line[s4-1];
+  }
+  var out = [], cur2 = null;
+  for (var s5=0; s5<=steps; s5++){
+    var cell = s5 < steps ? line[s5] : null;
+    if (cur2 && (!cell || cell.pitch !== cur2.pitch)){
+      out.push(mkNote(cur2.start, (s5*step) - cur2.start, cur2.pitch,
+                      55 + cur2.amp*65, "melody"));
+      cur2 = null;
     }
-    if (cell && !cur) cur = { start: s3*step, pitch: cell.pitch, amp: cell.amp };
-    if (cell && cur) cur.amp = Math.max(cur.amp, cell.amp);
+    if (cell && !cur2) cur2 = { start: s5*step, pitch: cell.pitch, amp: cell.amp };
+    if (cell && cur2) cur2.amp = Math.max(cur2.amp, cell.amp);
   }
-  return out.filter(function(n){ return n.dur >= 0.2; });
+  return out.filter(function(n){ return n.dur >= 0.2 || n.vel > 105; });
 }
 var CHORD_TEMPLATES = [
   { suf:"",    iv:[0,4,7] }, { suf:"m", iv:[0,3,7] },
@@ -1183,40 +1955,318 @@ function estimateChord(notesInBar){
   best.name = NOTE_NAMES[best.root] + best.tpl.suf;
   return best;
 }
-function accompNotesForBar(chord, barStart, sig, pattern){
+function chordTpl(suf){
+  for (var i=0;i<CHORD_TEMPLATES.length;i++)
+    if (CHORD_TEMPLATES[i].suf === suf) return CHORD_TEMPLATES[i];
+  return CHORD_TEMPLATES[0];
+}
+function mkChord(root, suf){
+  root = ((root % 12) + 12) % 12;
+  return { root: root, suf: suf, name: NOTE_NAMES[root] + suf };
+}
+function parseChordName(name){
+  if (!name) return null;
+  var m = String(name).match(/^([A-G]#?)(.*)$/);
+  if (!m) return null;
+  var root = NOTE_NAMES.indexOf(m[1]);
+  if (root < 0) return null;
+  return mkChord(root, m[2] || "");
+}
+function syncChordNames(){
+  state.chords = {};
+  Object.keys(state.chordTrack).forEach(function(b){
+    if (state.chordTrack[b]) state.chords[b] = state.chordTrack[b].name;
+  });
+}
+function songBars(){
+  var end = state.sig * 4;
+  state.notes.forEach(function(n){
+    if (n.src !== "accomp") end = Math.max(end, n.start + n.dur);
+  });
+  Object.keys(state.chordTrack).forEach(function(b){
+    end = Math.max(end, (+b + 1) * state.sig);
+  });
+  if (state.rawNotes && state.rawNotes.length){
+    var spb = 60/state.bpm;
+    state.rawNotes.forEach(function(n){
+      end = Math.max(end, (n.start + n.dur - state.rawOffset)/spb);
+    });
+  }
+  return Math.max(1, Math.ceil(end / state.sig));
+}
+function barEnergy(bar, beatNotes){
+  var from = bar*state.sig, to = from + state.sig, e = 0, cnt = 0;
+  (beatNotes || []).forEach(function(n){
+    if (n.start >= from && n.start < to){ e += 0.35 + (n.amp != null ? n.amp : n.vel/127); cnt++; }
+  });
+  if (!cnt){
+    state.notes.forEach(function(n){
+      if (n.src !== "accomp" && n.start >= from && n.start < to){ e += 0.35 + n.vel/127; cnt++; }
+    });
+  }
+  return clamp(e / Math.max(2, state.sig*1.6), 0, 1);
+}
+/* --- Chord auto-generation: DP over bars (fit + functional movement) --- */
+function autoChords(beatNotes, seed){
+  var bars = Math.max(1, Math.ceil(
+    beatNotes.reduce(function(m,n){ return Math.max(m, n.start+n.dur); }, 0) / state.sig));
+  var key = estimateKeyInfo(beatNotes);
+  state.keyRoot = key.root; state.keyMode = key.mode;
+  var rng = mulberry32(seed || 1);
+  var noiseAmp = seed && seed > 1 ? 0.16 : 0.02;
+  var scale = key.mode === "major" ? [0,2,4,5,7,9,11] : [0,2,3,5,7,8,10];
+  var diatonic = {};
+  scale.forEach(function(iv){ diatonic[(key.root+iv)%12] = true; });
+  var candChords = [];
+  for (var r=0;r<12;r++) ["", "m", "7", "maj7", "m7", "sus4"].forEach(function(suf){
+    candChords.push(mkChord(r, suf));
+  });
+  /* emission per bar */
+  var emissions = [];
+  for (var b=0;b<bars;b++){
+    var inBar = beatNotes.filter(function(n){
+      return n.start >= b*state.sig - 0.01 && n.start < (b+1)*state.sig;
+    });
+    var w = new Array(12).fill(0), bassW = new Array(12).fill(0);
+    inBar.forEach(function(n){
+      var weight = n.dur * (0.4 + (n.amp != null ? n.amp : 0.6));
+      w[n.pitch%12] += weight;
+      if (n.pitch < 55) bassW[n.pitch%12] += weight * 1.7;
+    });
+    var total = w.reduce(function(a,x){ return a+x; }, 0);
+    emissions.push(candChords.map(function(ch){
+      if (total <= 0) return ch.root === key.root ? 0.4 : 0;
+      var tpl = chordTpl(ch.suf), fit = 0;
+      tpl.iv.forEach(function(iv){ fit += w[(ch.root+iv)%12]; });
+      var score = fit/total * 2.2 + bassW[ch.root]/total * 0.55;
+      if (diatonic[ch.root]) score += 0.14;
+      if ((ch.suf === "" || ch.suf === "m")) score += 0.05;
+      if (tpl.iv.length > 3) score -= 0.03;
+      score += (rng() - 0.5) * noiseAmp;
+      return score;
+    }));
+  }
+  function transition(a, bch){
+    if (a.root === bch.root && a.suf === bch.suf) return 0.34;
+    var move = ((bch.root - a.root) % 12 + 12) % 12;
+    var v = -0.30;
+    if (move === 5) v += 0.34;                    /* V->I / IV->... fifth down */
+    if (move === 7) v += 0.16;                    /* fifth up */
+    if (move === 2 || move === 10) v += 0.10;     /* step */
+    if (move === 9 || move === 3) v += 0.12;      /* third relations */
+    if (bch.root === key.root) v += 0.10;
+    if (a.suf === "7" && move === 5) v += 0.22;   /* dominant resolution */
+    return v;
+  }
+  var dp = [], back = [];
+  for (var b2=0;b2<bars;b2++){
+    dp.push(new Array(candChords.length).fill(-1e18));
+    back.push(new Array(candChords.length).fill(-1));
+    for (var ci=0;ci<candChords.length;ci++){
+      if (b2 === 0){ dp[b2][ci] = emissions[b2][ci]; continue; }
+      for (var pi=0;pi<candChords.length;pi++){
+        var v = dp[b2-1][pi] + transition(candChords[pi], candChords[ci]) + emissions[b2][ci];
+        if (v > dp[b2][ci]){ dp[b2][ci] = v; back[b2][ci] = pi; }
+      }
+    }
+  }
+  var track = {}, idx = 0;
+  for (var ci2=0;ci2<candChords.length;ci2++)
+    if (dp[bars-1][ci2] > dp[bars-1][idx]) idx = ci2;
+  for (var b3=bars-1;b3>=0;b3--){
+    track[b3] = candChords[idx];
+    idx = back[b3][idx];
+    if (idx < 0) idx = 0;
+  }
+  return track;
+}
+/* --- Standard progressions by key + mood --- */
+var PROGRESSIONS = {
+  bright:  [ [[0,""],[7,""],[9,"m"],[5,""]], [[0,""],[9,"m"],[5,""],[7,""]],
+             [[0,""],[7,""],[9,"m"],[4,"m"],[5,""],[0,""],[5,""],[7,""]] ],
+  sad:     [ [[9,"m"],[5,""],[0,""],[7,""]], [[9,"m"],[5,""],[7,""],[0,""]],
+             [[9,"m"],[4,"m"],[5,""],[7,""]] ],
+  stylish: [ [[2,"m7"],[7,"7"],[0,"maj7"],[9,"m7"]], [[5,"maj7"],[4,"7"],[9,"m7"],[2,"m7"]],
+             [[0,"maj7"],[9,"m7"],[2,"m7"],[7,"7"]] ],
+  royal:   [ [[5,""],[7,""],[4,"m"],[9,"m"]], [[5,""],[7,""],[0,""],[9,"m"]] ],
+  rock:    [ [[0,""],[10,""],[5,""],[0,""]], [[0,""],[5,""],[10,""],[5,""]],
+             [[9,"m"],[7,""],[5,""],[7,""]] ]
+};
+function generateProgression(){
+  var list = PROGRESSIONS[$("moodSel").value] || PROGRESSIONS.bright;
+  var rng = mulberry32(state.chordSeed * 7919 + Date.now() % 100000);
+  var prog = list[Math.floor(rng() * list.length)];
+  var bars = Math.max(prog.length * 2, Math.min(songBars(), 16));
+  bars = Math.ceil(bars / prog.length) * prog.length;
+  state.chordTrack = {};
+  for (var b=0;b<bars;b++){
+    var step = prog[b % prog.length];
+    state.chordTrack[b] = mkChord(state.keyRoot + step[0], step[1]);
+  }
+  syncChordNames();
+}
+/* --- Accompaniment: multi-variant patterns, walking bass, fills, ending --- */
+function accompNotesForBar(chord, barStart, sig, pattern, ctx){
+  ctx = ctx || {};
+  var rng = ctx.rng || Math.random;
+  var energy = ctx.energy != null ? ctx.energy : 0.5;
+  var variant = ctx.variant || 0;
+  var nextChord = ctx.nextChord || null;
+  var isFill = !!ctx.isFill, isEnding = !!ctx.isEnding;
   var out = [];
   var rootPc = chord.root;
-  var root = 36 + rootPc; if (root > 47) root -= 12;         // C2..B2 area
-  var tones = chord.tpl.iv.map(function(iv){ return root + 12 + iv; });  // around C3
+  var root = 36 + rootPc; if (root > 47) root -= 12;
+  var tpl = chordTpl(chord.suf);
+  var inversion = variant % Math.max(1, Math.min(3, tpl.iv.length));
+  var tones = tpl.iv.map(function(iv, i){
+    var p = root + 12 + iv;
+    if (i < inversion) p += 12;
+    return p;
+  }).sort(function(a,b){ return a-b; });
   var fifth = root + 7, oct = root + 12;
-  function add(start, dur, pitch, vel){ out.push(mkNote(barStart+start, dur, pitch, vel, "accomp")); }
+  var baseVel = Math.round(52 + energy * 34);
+  function add(start, dur, pitch, vel){
+    if (start >= sig) return;
+    out.push(mkNote(barStart+start, Math.min(dur, sig-start+0.4), pitch,
+                    clamp(Math.round(vel), 25, 118), "accomp"));
+  }
+  function walkBass(steps){
+    /* walk root -> fifth/approach -> next root */
+    var target = nextChord ? (36 + nextChord.root - (36 + nextChord.root > 47 ? 12 : 0)) : root;
+    var path = [root];
+    if (steps >= 2) path.push(fifth);
+    if (steps >= 3) path.push(root + 12 + (tpl.iv[1] || 4));
+    if (steps >= 4){
+      var approach = target + (rng() < 0.5 ? -1 : 1);
+      if (approach < 33) approach = target + 2;
+      path.push(approach);
+    }
+    var stepLen = sig / steps;
+    for (var i=0;i<steps;i++)
+      add(i*stepLen, stepLen*0.92, path[i % path.length], baseVel + 16 - (i%2)*5);
+  }
+  if (isEnding){
+    add(0, sig, root, baseVel + 18);
+    tones.concat([oct + (tpl.iv[1]||4), root + 24]).forEach(function(p, i){
+      add(i * Math.min(0.5, sig/6), sig - i*0.4, p, baseVel + 6 - i*3);
+    });
+    return out;
+  }
   if (pattern === "arp"){
-    var seq = [root, tones[1]||oct, tones[2]||fifth, oct + (chord.tpl.iv[1]||4),
-               fifth, tones[2]||fifth, tones[1]||oct, oct];
-    var steps = sig * 2;
-    for (var i=0;i<steps;i++) add(i*0.5, 0.55, seq[i % seq.length], i%2 ? 62 : 74);
+    var up = tones.concat([oct + (tpl.iv[1]||4)]);
+    var seqs = [
+      [root].concat(up, [fifth, tones[tones.length-1]]),
+      [root].concat(up.slice().reverse(), [fifth]),
+      [root, tones[0], fifth, tones[1]||oct, oct, tones[2]||fifth, tones[1]||oct, tones[0]],
+      [root, fifth].concat(up, up.slice().reverse())
+    ];
+    var seq = seqs[variant % seqs.length];
+    var density = energy < 0.28 ? 1 : energy > 0.86 ? 4 : 2;   /* notes per beat */
+    if (variant % 4 === 3 && density === 2) density = 4;
+    var steps = sig * density, stepLen = 1/density;
+    add(0, Math.min(sig, 2), root, baseVel + 18);
+    for (var i=0;i<steps;i++){
+      if (i === 0) continue;
+      if (density === 1 && i % 2 === 1 && rng() < 0.6) continue;
+      var accent = (i % density === 0) ? 8 : (i % 2 ? -6 : 0);
+      add(i*stepLen, stepLen*1.7, seq[i % seq.length] + (energy > 0.8 && i >= steps-2 ? 12 : 0),
+          baseVel + accent + Math.round((rng()-0.5)*7));
+    }
+    if (sig >= 4 && variant % 2 === 1) walkBass(2);
   } else if (pattern === "chord"){
-    add(0, sig*0.95, root, 80);
-    for (var b=0;b<sig;b++) tones.forEach(function(p){ add(b, 0.92, p, 60); });
+    var rhythms = [
+      [0,1,2,3], [0,1.5,2,3.5], [0,2], [0,0.75,1.5,2.5,3], [0,1,2.5,3.5]
+    ];
+    var rhythm = rhythms[variant % rhythms.length].filter(function(b){ return b < sig; });
+    if (energy < 0.3) rhythm = rhythm.filter(function(_, i){ return i % 2 === 0; });
+    walkBass(sig >= 4 ? 4 : sig);
+    rhythm.forEach(function(b, ri){
+      var voicing = tones.map(function(p, ti){
+        return p + ((variant + ri + ti) % 5 === 4 ? 12 : 0);
+      });
+      voicing.forEach(function(p){ add(b, 0.85, p, baseVel - 2 + (ri===0?7:0)); });
+      if (energy > 0.75) add(b, 0.5, oct + (tpl.iv[1]||4), baseVel - 8);
+    });
   } else if (pattern === "ballad"){
-    add(0, 1.9, root, 78);
-    tones.forEach(function(p){ add(1, 0.95, p, 58); });
-    if (sig >= 4){
-      add(2, 1.9, fifth, 72);
-      tones.forEach(function(p){ add(3, 0.95, p, 58); });
+    var variantsB = variant % 3;
+    add(0, Math.min(1.9, sig), root, baseVel + 16);
+    if (variantsB === 0){
+      tones.forEach(function(p){ add(1, 0.95, p, baseVel - 6); });
+      if (sig >= 4){
+        add(2, 1.9, fifth, baseVel + 10);
+        tones.forEach(function(p){ add(3, 0.95, p, baseVel - 6); });
+      } else tones.forEach(function(p){ add(2, 0.95, p, baseVel - 8); });
+    } else if (variantsB === 1){
+      var seqB = [tones[0], tones[1]||oct, tones[2]||fifth, oct + (tpl.iv[1]||4)];
+      for (var bi=1; bi<sig*2; bi++)
+        add(bi*0.5, 0.62, seqB[(bi-1) % seqB.length], baseVel - 10 + (bi%2)*4);
+      if (sig >= 4) add(2, 1.9, fifth, baseVel + 8);
     } else {
-      tones.forEach(function(p){ add(2, 0.95, p, 56); });
+      tones.forEach(function(p){ add(0.5, sig-0.6, p, baseVel - 12); });
+      if (sig >= 4){
+        add(2, 1.9, fifth, baseVel + 10);
+        tones.forEach(function(p){ add(2.5, 1.4, p + 12, baseVel - 14); });
+      }
+      if (energy > 0.6) add(sig-0.5, 0.5, oct + (tpl.iv[1]||4), baseVel - 6);
     }
   } else { /* waltz */
-    add(0, 0.95, root, 82);
-    for (var b2=1;b2<sig;b2++) tones.forEach(function(p){ add(b2, 0.9, p, 60); });
+    add(0, 0.95, root, baseVel + 18);
+    for (var b2=1;b2<sig;b2++){
+      if (variant % 3 === 2 && b2 === sig-1){
+        tones.forEach(function(p, ti){ add(b2 + ti*0.16, 0.7, p, baseVel - 4); });
+      } else {
+        tones.forEach(function(p){ add(b2, 0.9, p + (variant % 2 && b2 === 2 ? 12 : 0), baseVel - 4); });
+      }
+      if (energy > 0.7 && b2 < sig) add(b2 + 0.5, 0.4, tones[tones.length-1] + 12, baseVel - 14);
+    }
+    if (variant % 2 === 1 && sig >= 3) add(sig-1, 0.9, fifth, baseVel + 4);
+  }
+  if (isFill){
+    /* phrase-end fill: rising arpeggio into the next bar */
+    var fillTones = tones.concat([oct + (tpl.iv[1]||4), root + 24, root + 24 + (tpl.iv[1]||4)]);
+    var n = Math.min(fillTones.length, energy > 0.5 ? 6 : 4);
+    for (var fi=0; fi<n; fi++){
+      var at = sig - (n-fi)*0.25;
+      if (at >= 0) add(at, 0.3, fillTones[fi], baseVel + 4 + fi*3);
+    }
   }
   return out;
 }
+function generateAccomp(beatNotes){
+  var bars = songBars();
+  var rng = mulberry32(state.accompSeed * 104729 + 17);
+  var accomp = [], lastVariant = -1, lastChord = null;
+  var chordBars = Object.keys(state.chordTrack).map(Number);
+  var lastChordBar = chordBars.length ? Math.max.apply(null, chordBars) : -1;
+  for (var b=0;b<bars;b++){
+    var chord = state.chordTrack[b] || lastChord;
+    if (!chord) continue;
+    lastChord = chord;
+    var variant = Math.floor(rng() * 4);
+    if (variant === lastVariant) variant = (variant + 1 + Math.floor(rng()*3)) % 4;
+    lastVariant = variant;
+    var nextChord = state.chordTrack[b+1] || null;
+    accomp = accomp.concat(accompNotesForBar(chord, b*state.sig, state.sig, state.pattern, {
+      rng: rng, variant: variant, energy: barEnergy(b, beatNotes),
+      nextChord: nextChord,
+      isFill: (b % 4 === 3) && b < lastChordBar,
+      isEnding: b === lastChordBar && b >= 3
+    }));
+  }
+  return accomp;
+}
+function regenerateAccomp(){
+  var keep = state.notes.filter(function(n){ return n.src !== "accomp"; });
+  var beatNotes = state.rawNotes && state.rawNotes.length ? rawToBeats() : keep.map(function(n){
+    return { start: n.start, dur: n.dur, pitch: n.pitch, amp: n.vel/127 };
+  });
+  state.notes = keep.concat(generateAccomp(beatNotes));
+}
 function applyMode(){
   var beatNotes = rawToBeats();
-  state.chords = {};
   if (state.mode === "raw"){
+    state.chordTrack = autoChords(beatNotes, state.chordSeed);
+    syncChordNames();
     state.notes = beatNotes.map(function(n){
       return mkNote(Math.round(n.start*4)/4, Math.max(0.25, Math.round(n.dur*4)/4),
                     n.pitch, 45 + n.amp*75, "raw");
@@ -1224,39 +2274,103 @@ function applyMode(){
     return;
   }
   var melody = extractMelody(beatNotes);
+  state.chordTrack = autoChords(beatNotes, state.chordSeed);
+  syncChordNames();
   if (state.mode === "melody"){ state.notes = melody; return; }
-  /* accompaniment */
-  var end = 0;
-  beatNotes.forEach(function(n){ end = Math.max(end, n.start+n.dur); });
-  var bars = Math.max(1, Math.ceil(end / state.sig));
-  var accomp = [], lastChord = null;
-  for (var b=0; b<bars; b++){
-    var inBar = beatNotes.filter(function(n){
-      return n.start >= b*state.sig - 0.01 && n.start < (b+1)*state.sig;
-    });
-    var chord = inBar.length ? estimateChord(inBar) : lastChord;
-    if (!chord) continue;
-    lastChord = chord;
-    state.chords[b] = chord.name;
-    accomp = accomp.concat(accompNotesForBar(chord, b*state.sig, state.sig, state.pattern));
-  }
-  state.notes = melody.concat(accomp);
+  state.notes = melody.concat(generateAccomp(beatNotes));
 }
-function estimateKey(beatNotes){
+/* --- Drum pattern generation --- */
+function generateDrums(){
+  var bars = songBars();
+  var style = state.sig === 3 && state.drumStyle !== "waltz" ? "waltz" : state.drumStyle;
+  var rng = mulberry32(state.drumSeed * 31337 + 7);
+  var events = [];
+  function hit(beat, type, vel){ events.push({ beat: beat, type: type, vel: clamp(Math.round(vel), 20, 127) }); }
+  var lastVariant = -1;
+  for (var b=0;b<bars;b++){
+    var base = b * state.sig;
+    var energy = barEnergy(b, null);
+    var variant = Math.floor(rng()*3);
+    if (variant === lastVariant) variant = (variant+1) % 3;
+    lastVariant = variant;
+    var isPhraseStart = b % 4 === 0;
+    var isFillBar = b % 4 === 3 && b < bars-1;
+    if (isPhraseStart && (b === 0 || energy > 0.35)) hit(base, "crash", 92);
+    if (style === "waltz" || state.sig === 3){
+      hit(base, "kick", 105);
+      for (var w=1; w<state.sig; w++){ hit(base+w, "snare", 62); hit(base+w, "hat", 70); }
+      hit(base, "hat", 78);
+      if (variant === 1) hit(base+1.5, "hat", 55);
+      if (variant === 2 && state.sig >= 3) hit(base+2.5, "kick", 80);
+    } else if (style === "ballad"){
+      hit(base, "kick", 100);
+      if (variant !== 1) hit(base+2.5, "kick", 78);
+      hit(base+1, "snare", 88); hit(base+3, "snare", 92);
+      for (var h=0;h<8;h++) hit(base+h*0.5, "hat", h%2 ? 48 : 66);
+      if (variant === 2) hit(base+3.5, "ohat", 60);
+    } else if (style === "rock"){
+      hit(base, "kick", 112); hit(base+2, "kick", 108);
+      if (variant >= 1) hit(base+1.5, "kick", 88);
+      if (variant === 2) hit(base+3.5, "kick", 92);
+      hit(base+1, "snare", 112); hit(base+3, "snare", 116);
+      var hatStep = energy > 0.65 ? 0.25 : 0.5;
+      for (var h2=0;h2<state.sig/hatStep;h2++)
+        hit(base+h2*hatStep, "hat", h2 % (1/hatStep) === 0 ? 82 : 58);
+      if (isPhraseStart && b > 0) hit(base, "ohat", 80);
+    } else if (style === "shuffle"){
+      hit(base, "kick", 106); hit(base+2, "kick", 100);
+      if (variant === 1) hit(base+2+2/3, "kick", 80);
+      hit(base+1, "snare", 104); hit(base+3, "snare", 108);
+      for (var beatI=0;beatI<state.sig;beatI++){
+        hit(base+beatI, "hat", 80);
+        hit(base+beatI+2/3, "hat", 58);
+        if (variant === 2) hit(base+beatI+1/3, "hat", 40);
+      }
+    } else { /* pops */
+      hit(base, "kick", 108);
+      hit(base + (variant === 1 ? 1.5 : 2), "kick", 100);
+      if (variant === 2) hit(base+3.5, "kick", 84);
+      hit(base+1, "snare", 106); hit(base+3, "snare", 110);
+      if (energy > 0.7 && variant === 2) hit(base+3.75, "snare", 66);
+      for (var h3=0;h3<8;h3++)
+        hit(base+h3*0.5, h3 === 7 && variant !== 0 ? "ohat" : "hat", h3%2 ? 52 : 74);
+      if (energy > 0.75)
+        for (var h4=0;h4<16;h4+=2) hit(base+h4*0.25+0.25, "hat", 38);
+    }
+    if (isFillBar){
+      /* snare/tom fill across the last beat */
+      var fillStart = base + state.sig - 1;
+      events = events.filter(function(e){ return e.beat < fillStart || e.beat >= base+state.sig; });
+      var fillTypes = variant === 0 ? ["snare","snare","snare","snare"]
+                    : variant === 1 ? ["tom","tom","snare","snare"]
+                    : ["snare","tom","snare","tom"];
+      for (var fi=0;fi<4;fi++) hit(fillStart + fi*0.25, fillTypes[fi], 78 + fi*12);
+      if (energy > 0.6) hit(fillStart + 0.875, "snare", 118);
+    }
+  }
+  /* ending crash */
+  if (bars >= 2) hit((bars-1)*state.sig, "crash", 88);
+  return events.sort(function(a,b){ return a.beat-b.beat; });
+}
+
+function estimateKeyInfo(beatNotes){
   var major = [6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
   var minor = [6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
   var w = new Array(12).fill(0);
-  beatNotes.forEach(function(n){ w[n.pitch%12] += n.dur*(0.4+n.amp); });
+  beatNotes.forEach(function(n){ w[n.pitch%12] += n.dur*(0.4+(n.amp||0.5)); });
   var best = null;
   for (var root=0; root<12; root++){
-    [["", major], ["m", minor]].forEach(function(pair){
+    [["major", major], ["minor", minor]].forEach(function(pair){
       var score = 0;
       for (var i=0;i<12;i++) score += w[(root+i)%12] * pair[1][i];
-      if (!best || score > best.score) best = { name: NOTE_NAMES[root]+pair[0], score: score };
+      if (!best || score > best.score)
+        best = { root: root, mode: pair[0], score: score,
+                 name: NOTE_NAMES[root] + (pair[0] === "minor" ? "m" : "") };
     });
   }
-  return best ? best.name : "?";
+  return best || { root: 0, mode: "major", name: "C", score: 0 };
 }
+function estimateKey(beatNotes){ return estimateKeyInfo(beatNotes).name; }
 </script>
 <script>
 /* ============ File import & analysis ============ */
@@ -1306,18 +2420,26 @@ function analyzeFile(file){
       }, 30);
     });
   }).then(function(r){
+    lastSamples = r.samples;
     state.bpm = r.tempo.bpm;
     state.rawOffset = r.tempo.offset;
+    state.tempoConf = r.tempo.conf;
     $("bpmInput").value = state.bpm;
-    setStatus("テンポは <b>BPM " + state.bpm + "</b> と読み取りました。AIが音を採譜しています…（初回はモデルの読み込みがあります）");
+    syncControls();
+    setStatus("テンポは <b>BPM " + state.bpm + "</b>（信頼度 " +
+      Math.round((r.tempo.conf||0)*100) + "%）と読み取りました。AIが音を採譜しています…（初回はモデルの読み込みがあります）");
     setProgress(0.16);
     return runBasicPitch(r.samples, function(p){ setProgress(p); })
-      .then(function(notes){ return { notes: notes, ai: true }; })
+      .then(function(notes){ return { notes: notes, ai: true, tempo: r.tempo }; })
       .catch(function(err){
-        setStatus("AIモデルを読み込めなかったので、簡易採譜に切り替えます…");
+        setEngine("fallback", "簡易採譜（フォールバック）使用中");
+        setStatus("AIモデルを読み込めなかったので、簡易採譜に切り替えます…（" +
+          escapeHtml(err && err.message ? err.message : "読み込み失敗") + "）");
         return new Promise(function(res){
           setTimeout(function(){
-            res({ notes: fallbackTranscribe(r.samples, 22050), ai: false });
+            lastFrames = null; lastOnsets = null;
+            res({ notes: postProcessNotes(fallbackTranscribe(r.samples, 22050)),
+                  ai: false, tempo: r.tempo });
           }, 30);
         });
       });
@@ -1331,6 +2453,13 @@ function analyzeFile(file){
       toast("音が見つかりませんでした");
       return;
     }
+    /* refine tempo with transcribed note onsets */
+    var refined = refineTempoWithNotes(result.notes, result.tempo || { bpm: state.bpm, offset: state.rawOffset, conf: state.tempoConf });
+    state.bpm = refined.bpm; state.rawOffset = refined.offset; state.tempoConf = refined.conf;
+    $("bpmInput").value = state.bpm;
+    setEngine(result.ai ? "ai" : "fallback",
+      result.ai ? "AI採譜（Basic Pitch）使用中" : "簡易採譜（フォールバック）使用中");
+    $("reanalyzeBtn").disabled = false;
     pushHistory();
     state.rawNotes = result.notes;
     state.title = name || state.title;
@@ -1339,9 +2468,12 @@ function analyzeFile(file){
     state.playBeat = 0; state.selId = null;
     renderRoll(); autosave();
     var key = estimateKey(rawToBeats());
-    setStatus("採譜できました！ <b>BPM " + state.bpm + "</b> / キー推定 <b>" + key + "</b> / 音符 " +
-      result.notes.length + "個" + (result.ai ? "" : "（簡易採譜）") +
-      "。モード切替や音符の編集ができます。BPMが違ったら上の数字やTAPで直してね。");
+    syncControls();
+    setStatus("採譜できました！ <b>BPM " + state.bpm + "</b>（信頼度 " +
+      Math.round((state.tempoConf||0)*100) + "%）/ キー推定 <b>" + key + "</b> / 音符 " +
+      result.notes.length + "個" +
+      (result.ai ? "（AI採譜 Basic Pitch）" : "（簡易採譜フォールバック）") +
+      "。感度スライダー＋再解析で音の拾い方を調整できます。テンポが倍／半分なら ÷2・×2 を押してね。");
     toast("採譜完了🎹 ▶で再生できます");
     var firstPitch = state.notes.length ? state.notes[0].pitch : 72;
     scrollToBeat(0, clamp(firstPitch, 55, 84));
@@ -1382,6 +2514,11 @@ var projects = [], saveTimer = 0;
 function projectData(){
   return { id: state.id, title: state.title, bpm: state.bpm, sig: state.sig,
     mode: state.mode, pattern: state.pattern, notes: state.notes, chords: state.chords,
+    chordTrack: state.chordTrack, sensitivity: state.sensitivity,
+    tempoConf: state.tempoConf, accompSeed: state.accompSeed, chordSeed: state.chordSeed,
+    keyRoot: state.keyRoot, keyMode: state.keyMode,
+    drumOn: state.drumOn, drumVol: state.drumVol, drumStyle: state.drumStyle,
+    drumSeed: state.drumSeed,
     rawNotes: state.rawNotes, rawOffset: state.rawOffset, updated: Date.now() };
 }
 function readStore(key){
@@ -1439,7 +2576,26 @@ function openProject(p){
     var m = mkNote(n.start, n.dur, n.pitch, n.vel, n.src); return m;
   });
   state.chords = p.chords || {};
+  state.chordTrack = p.chordTrack || {};
+  if (!Object.keys(state.chordTrack).length && Object.keys(state.chords).length){
+    Object.keys(state.chords).forEach(function(b){
+      var ch = parseChordName(state.chords[b]);
+      if (ch) state.chordTrack[b] = ch;
+    });
+  }
+  syncChordNames();
+  state.sensitivity = p.sensitivity != null ? p.sensitivity : 50;
+  state.tempoConf = p.tempoConf != null ? p.tempoConf : null;
+  state.accompSeed = p.accompSeed || 1;
+  state.chordSeed = p.chordSeed || 1;
+  state.keyRoot = p.keyRoot || 0;
+  state.keyMode = p.keyMode || "major";
+  state.drumOn = !!p.drumOn;
+  state.drumVol = p.drumVol != null ? p.drumVol : 70;
+  state.drumStyle = p.drumStyle || "pops";
+  state.drumSeed = p.drumSeed || 1;
   state.rawNotes = p.rawNotes || null; state.rawOffset = p.rawOffset || 0;
+  $("reanalyzeBtn").disabled = !(lastFrames || lastSamples);
   state.selId = null; state.playBeat = 0;
   undoStack = []; redoStack = []; updateUndoBtns();
   syncControls(); renderRoll();
@@ -1485,8 +2641,11 @@ function renderProjList(){
 $("newBtn").addEventListener("click", function(){
   stopPlayback();
   state.id = "p" + Date.now().toString(36);
-  state.title = "新しい曲"; state.notes = []; state.chords = {};
-  state.rawNotes = null; state.selId = null; state.playBeat = 0;
+  state.title = "新しい曲"; state.notes = []; state.chords = {}; state.chordTrack = {};
+  state.rawNotes = null; state.selId = null; state.playBeat = 0; state.tempoConf = null;
+  lastFrames = null; lastOnsets = null; lastSamples = null;
+  $("reanalyzeBtn").disabled = true;
+  setEngine("idle", "採譜エンジン：未読み込み");
   undoStack = []; redoStack = []; updateUndoBtns();
   syncControls(); renderRoll(); autosave();
   $("projSheet").classList.remove("show");
@@ -1533,11 +2692,15 @@ function loadSample(asNew){
     { root:0, tpl:CHORD_TEMPLATES[0], name:"C" }
   ];
   state.notes = mel.map(function(m){ return mkNote(m[0], m[1], m[2], 96, "melody"); });
-  state.chords = {};
+  state.chordTrack = {};
   chordProg.forEach(function(c, i){
-    state.chords[i] = c.name;
-    state.notes = state.notes.concat(accompNotesForBar(c, i*4, 4, "arp"));
+    state.chordTrack[i] = mkChord(c.root, c.tpl.suf);
   });
+  state.keyRoot = 0; state.keyMode = "major";
+  syncChordNames();
+  state.notes = state.notes.concat(generateAccomp(mel.map(function(m){
+    return { start: m[0], dur: m[1], pitch: m[2], amp: 0.75 };
+  })));
   /* rawNotes so mode switching works on the sample too */
   var spb = 60/state.bpm;
   state.rawNotes = state.notes.map(function(n){
@@ -1564,32 +2727,52 @@ function vlq(v){
   return bytes;
 }
 $("midiBtn").addEventListener("click", function(){
-  if (!state.notes.length){ toast("音符がありません"); return; }
+  if (!state.notes.length && !state.drumOn){ toast("音符がありません"); return; }
   var PPQ = 480;
-  var events = [];
+  function buildTrack(events, withMeta){
+    events.sort(function(a,b){ return a.tick-b.tick || a.type-b.type; });
+    var track = [];
+    if (withMeta){
+      var mpq = Math.round(60000000/state.bpm);
+      track.push(0, 0xFF, 0x51, 0x03, (mpq>>16)&255, (mpq>>8)&255, mpq&255);
+      track.push(0, 0xFF, 0x58, 0x04, state.sig, 2, 24, 8);
+    }
+    var last = 0;
+    events.forEach(function(ev){
+      vlq(ev.tick-last).forEach(function(b){ track.push(b); });
+      track.push(ev.type, ev.pitch, ev.vel);
+      last = ev.tick;
+    });
+    track.push(0, 0xFF, 0x2F, 0x00);
+    return track;
+  }
+  var pianoEvents = [];
   state.notes.forEach(function(n){
-    events.push({ tick: Math.round(n.start*PPQ), type: 0x90, pitch: n.pitch, vel: n.vel });
-    events.push({ tick: Math.round((n.start+n.dur)*PPQ), type: 0x80, pitch: n.pitch, vel: 0 });
+    pianoEvents.push({ tick: Math.round(n.start*PPQ), type: 0x90, pitch: n.pitch, vel: n.vel });
+    pianoEvents.push({ tick: Math.round((n.start+n.dur)*PPQ), type: 0x80, pitch: n.pitch, vel: 0 });
   });
-  events.sort(function(a,b){ return a.tick-b.tick || a.type-b.type; });
-  var track = [];
-  var mpq = Math.round(60000000/state.bpm);
-  track.push(0, 0xFF, 0x51, 0x03, (mpq>>16)&255, (mpq>>8)&255, mpq&255);
-  track.push(0, 0xFF, 0x58, 0x04, state.sig, 2, 24, 8);
-  var last = 0;
-  events.forEach(function(ev){
-    vlq(ev.tick-last).forEach(function(b){ track.push(b); });
-    track.push(ev.type, ev.pitch, ev.vel);
-    last = ev.tick;
+  var tracks = [buildTrack(pianoEvents, true)];
+  if (state.drumOn){
+    var drumMap = { kick:36, snare:38, tom:45, hat:42, ohat:46, crash:49 };
+    var drumEventsMidi = [];
+    generateDrums().forEach(function(de){
+      var pitch = drumMap[de.type] || 42;
+      var tick = Math.round(de.beat*PPQ);
+      drumEventsMidi.push({ tick: tick, type: 0x99, pitch: pitch, vel: de.vel });
+      drumEventsMidi.push({ tick: tick + Math.round(PPQ*0.2), type: 0x89, pitch: pitch, vel: 0 });
+    });
+    tracks.push(buildTrack(drumEventsMidi, false));
+  }
+  var bytes = [0x4D,0x54,0x68,0x64, 0,0,0,6, 0,1,
+               (tracks.length>>8)&255, tracks.length&255, (PPQ>>8)&255, PPQ&255];
+  tracks.forEach(function(track){
+    bytes.push(0x4D,0x54,0x72,0x6B,
+      (track.length>>>24)&255,(track.length>>>16)&255,(track.length>>>8)&255,track.length&255);
+    bytes = bytes.concat(track);
   });
-  track.push(0, 0xFF, 0x2F, 0x00);
-  var header = [0x4D,0x54,0x68,0x64, 0,0,0,6, 0,0, 0,1, (PPQ>>8)&255, PPQ&255,
-                0x4D,0x54,0x72,0x6B,
-                (track.length>>>24)&255,(track.length>>>16)&255,(track.length>>>8)&255,track.length&255];
-  var bytes = new Uint8Array(header.concat(track));
-  downloadBlob(new Blob([bytes], { type: "audio/midi" }),
+  downloadBlob(new Blob([new Uint8Array(bytes)], { type: "audio/midi" }),
                (state.title || "piannollta") + ".mid");
-  toast("MIDIを保存しました");
+  toast(state.drumOn ? "MIDIを保存しました（ドラムはch10）" : "MIDIを保存しました");
 });
 
 /* ============ Export: WAV ============ */
@@ -1610,6 +2793,13 @@ $("wavBtn").addEventListener("click", function(){
   state.notes.forEach(function(n){
     playPiano(off, masterOff, conv, n.pitch, 0.05 + n.start*spb, n.dur*spb, n.vel);
   });
+  if (state.drumOn){
+    var dg = off.createGain(); dg.gain.value = state.drumVol / 100 * 0.9;
+    dg.connect(masterOff);
+    generateDrums().forEach(function(de){
+      playDrum(off, dg, de.type, 0.05 + de.beat*spb, de.vel);
+    });
+  }
   off.startRendering().then(function(rendered){
     downloadBlob(new Blob([encodeWav(rendered)], { type: "audio/wav" }),
                  (state.title || "piannollta") + ".wav");
@@ -1642,6 +2832,11 @@ function encodeWav(buffer){
 
 /* ============ Init ============ */
 buildKeyboard();
+buildKeyOptions();
+if (window.innerWidth <= 560){
+  $("detailRows").style.display = "none";
+  $("panelToggle").textContent = "感度・テンポ・コード・ドラム設定 ▼";
+}
 loadProjects();
 if (projects.length){
   var latest = projects.slice().sort(function(a,b){ return (b.updated||0)-(a.updated||0); })[0];
