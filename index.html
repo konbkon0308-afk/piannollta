@@ -38,7 +38,7 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
   border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 #importRow{display:flex;gap:8px;align-items:stretch}
 #fileBtn{flex:1;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a05;border:none;
-  font-size:16px;font-weight:900;border-radius:12px;min-height:48px}
+  font-size:16px;font-weight:900;border-radius:12px;min-height:48px;line-height:1.3;min-width:0}
 #origBtn{min-width:52px}
 #status{font-size:12.5px;color:var(--sub);margin-top:8px;line-height:1.5;min-height:18px}
 #status b{color:var(--gold2)}
@@ -149,7 +149,7 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
 <body>
 <div id="app">
   <header>
-    <div class="logo">Piannollta<small>バージョン 2</small></div>
+    <div class="logo">Piannollta<small>バージョン 3</small></div>
     <div id="saveState"></div>
   </header>
   <div id="titleRow">
@@ -160,10 +160,10 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
 
   <div class="panel" id="importPanel">
     <div id="importRow">
-      <button id="fileBtn">🎵 音源ファイルを選んで採譜</button>
+      <button id="fileBtn">📁 端末内のファイルを選ぶ（MP3/OGG）</button>
       <button id="origBtn" disabled title="元の音源を再生">原曲</button>
     </div>
-    <input id="fileInput" type="file" accept=".mp3,.ogg,.wav,.m4a,audio/*" hidden>
+    <input id="fileInput" type="file" accept="audio/*" hidden>
     <span id="engineBadge">採譜エンジン：未読み込み</span>
     <div id="detailRows">
     <div class="seg" id="modeSeg">
@@ -224,7 +224,7 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
     </div>
     <button id="panelToggle">感度・テンポ・コード・ドラム設定を隠す ▲</button>
     <div id="progWrap"><div id="prog"></div></div>
-    <div id="status">MP3 / Ogg ファイルを選ぶと、テンポと音を自動で読み取ってピアノロールに並べます。下のサンプル曲はそのまま編集・再生できます。</div>
+    <div id="status">端末内のMP3 / Ogg ファイル（WAV・M4Aも可）を選ぶと、テンポと音を自動で読み取ってピアノロールに並べます。下のサンプル曲はそのまま編集・再生できます。</div>
   </div>
 
   <div id="transport">
@@ -328,7 +328,7 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
   <div class="sheetCard">
     <h2>使い方</h2>
     <div class="help">
-      <b>採譜</b>：MP3 / Ogg（WAV・M4Aも可）を選ぶと、AI（Spotify Basic Pitch）がテンポと音を読み取ります。長い曲は少し時間がかかります。上のバッジで「AI採譜使用中」か「簡易採譜（フォールバック）」か確認できます。<br>
+      <b>採譜</b>：端末内のMP3 / Ogg（WAV・M4Aも可）ファイルを選ぶと、AI（Spotify Basic Pitch）がテンポと音を読み取ります。長い曲は少し時間がかかります。上のバッジで「AI採譜使用中」か「簡易採譜（フォールバック）」か確認できます。<br>
       <b>感度</b>：音が多すぎ／少なすぎるときは感度スライダーを動かして「再解析」。テンポが倍／半分にズレたら ÷2・×2 ボタンで直せます。<br>
       <b>コード</b>：小節バーのコード名をタップで変更。「コードを振り直す」で別進行、キー＋雰囲気から定番進行の生成もできます。伴奏はコードに追従します。<br>
       <b>ドラム</b>：ONにするとスタイル別のドラムが自動生成されます（再生・WAV・MIDI書き出しに含まれます）。<br>
@@ -2446,7 +2446,7 @@ function analyzeFile(file){
   }).then(function(result){
     analyzing = false;
     $("fileBtn").disabled = false;
-    $("fileBtn").textContent = "🎵 音源ファイルを選んで採譜";
+    $("fileBtn").textContent = "📁 端末内のファイルを選ぶ（MP3/OGG）";
     setProgress(null);
     if (!result.notes.length){
       setStatus("音をうまく読み取れませんでした。別の音源で試すか、ピアノロールに直接音符を置いて作れます。");
@@ -2480,7 +2480,7 @@ function analyzeFile(file){
   }).catch(function(err){
     analyzing = false;
     $("fileBtn").disabled = false;
-    $("fileBtn").textContent = "🎵 音源ファイルを選んで採譜";
+    $("fileBtn").textContent = "📁 端末内のファイルを選ぶ（MP3/OGG）";
     setProgress(null);
     setStatus("このファイルを読み込めませんでした。MP3 / Ogg / WAV / M4A の音源ファイルで試してみてください。ピアノロールでの作曲はそのまま使えます。");
     toast("読み込めませんでした");
