@@ -149,7 +149,7 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
 <body>
 <div id="app">
   <header>
-    <div class="logo">Piannollta<small>バージョン 3</small></div>
+    <div class="logo">Piannollta<small>バージョン 4</small></div>
     <div id="saveState"></div>
   </header>
   <div id="titleRow">
@@ -163,7 +163,8 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
       <button id="fileBtn">📁 端末内のファイルを選ぶ（MP3/OGG）</button>
       <button id="origBtn" disabled title="元の音源を再生">原曲</button>
     </div>
-    <input id="fileInput" type="file" accept="audio/*" hidden>
+    <!-- accept を付けると Android でアプリ選択シートが出るため、あえて指定しない。形式は選択後に検証する -->
+    <input id="fileInput" type="file" hidden>
     <span id="engineBadge">採譜エンジン：未読み込み</span>
     <div id="detailRows">
     <div class="seg" id="modeSeg">
@@ -2379,10 +2380,33 @@ $("fileBtn").addEventListener("click", function(){
   if (analyzing) return;
   $("fileInput").click();
 });
+/* accept を外した代わりに、選択後に拡張子・MIMEで対応形式か検証する */
+function isSupportedAudioFile(file){
+  var ext = "";
+  var m = /\.([^.]+)$/.exec(file.name || "");
+  if (m) ext = m[1].toLowerCase();
+  var okExt = { mp3: 1, ogg: 1, wav: 1, m4a: 1 };
+  var okMime = {
+    "audio/mpeg": 1, "audio/mp3": 1,
+    "audio/ogg": 1, "application/ogg": 1,
+    "audio/wav": 1, "audio/x-wav": 1, "audio/wave": 1, "audio/vnd.wave": 1,
+    "audio/mp4": 1, "audio/x-m4a": 1, "audio/m4a": 1
+  };
+  return !!(okExt[ext] || okMime[(file.type || "").toLowerCase()]);
+}
 $("fileInput").addEventListener("change", function(){
   var f = this.files && this.files[0];
   this.value = "";
-  if (f) analyzeFile(f);
+  if (!f) return;
+  if (!isSupportedAudioFile(f)){
+    setProgress(null);
+    setStatus("「" + escapeHtml(f.name) + "」は対応していない形式です。" +
+      "<b>MP3 / OGG / WAV / M4A</b> の音源ファイルを選んでください。" +
+      "（写真・動画・文書などは採譜できません）");
+    toast("対応していない形式です（MP3/OGG/WAV/M4A）");
+    return;
+  }
+  analyzeFile(f);
 });
 function resampleMono(buffer, targetRate){
   var len = Math.max(1, Math.ceil(buffer.duration * targetRate));
