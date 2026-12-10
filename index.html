@@ -54,6 +54,55 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
 #engineBadge.ai{color:#0d2b26;background:var(--teal);border-color:var(--teal)}
 #engineBadge.fallback{color:#2b0d0d;background:var(--red);border-color:var(--red)}
 #engineBadge.loading{color:#241a05;background:var(--gold2);border-color:var(--gold2)}
+#engineReason{font-size:11px;color:#c9a0a0;margin-top:4px;line-height:1.45;display:none}
+#engineReason.show{display:block}
+#analysisModeSel{min-height:32px;font-size:12px;margin-left:6px;vertical-align:middle}
+#analysisSummary{display:none;margin-top:9px;background:#10131b;border:1px solid var(--line);
+  border-radius:12px;padding:8px 10px}
+#analysisSummary.show{display:block}
+#analysisSummary .sumTitle{font-size:12px;font-weight:900;color:var(--gold2);margin-bottom:6px}
+#analysisSummary .sumGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#analysisSummary .sumItem{background:var(--panel2);border-radius:9px;padding:6px 7px;min-width:0}
+#analysisSummary .sumItem span{display:block;font-size:10px;color:var(--sub);white-space:nowrap}
+#analysisSummary .sumItem b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tempoCandidates{display:none;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px;color:var(--sub)}
+#tempoCandidates.show{display:flex}
+#tempoCandidates button{min-height:34px;font-size:12.5px;padding:5px 10px;border-radius:99px}
+#tempoCandidates button small{color:inherit;opacity:.72;font-weight:700}
+#analysisOverlay{position:fixed;inset:0;z-index:80;background:rgba(5,6,10,.88);
+  display:none;align-items:center;justify-content:center;padding:18px}
+#analysisOverlay.show{display:flex}
+.analysisCard{width:min(560px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(180deg,#202635,#141824);
+  border:1px solid #3a4258;border-radius:22px;padding:20px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.analysisCard h2{margin:0;font-size:21px;color:var(--gold2)}
+#analysisFile{color:var(--sub);font-size:13px;margin:5px 0 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#analysisOverallWrap{height:10px;background:#0a0c11;border-radius:99px;overflow:hidden}
+#analysisOverall{height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .25s}
+#analysisMeta{display:flex;justify-content:space-between;gap:10px;color:var(--sub);font-size:12px;margin:7px 1px 14px}
+#analysisStages{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#analysisStages li{display:grid;grid-template-columns:28px 1fr;gap:9px;align-items:center;
+  padding:9px 10px;border:1px solid var(--line);border-radius:13px;background:rgba(13,16,23,.62);color:var(--sub)}
+#analysisStages li.active{color:var(--ink);border-color:var(--gold);background:rgba(232,182,76,.10)}
+#analysisStages li.done{color:#b9e8df;border-color:#285a54}
+#analysisStages .stageIcon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:#10131b;border:1px solid var(--line);font-size:13px;font-weight:900}
+#analysisStages li.active .stageIcon{background:var(--gold);color:#241a05;border-color:var(--gold)}
+#analysisStages li.done .stageIcon{background:var(--teal);color:#0d2b26;border-color:var(--teal)}
+#analysisStages .stageTop{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:900}
+#analysisStages .stagePct{font-variant-numeric:tabular-nums;color:var(--gold2)}
+.stageBarWrap{height:5px;background:#0a0c11;border-radius:99px;overflow:hidden;margin-top:6px}
+.stageBar{height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .2s}
+#analysisDetail{min-height:42px;color:#d8dce8;font-size:13px;line-height:1.6;margin:14px 2px 10px}
+#analysisCancel{width:100%;min-height:46px;background:#3a1d22;border-color:#6e2b34;color:#ffb3b3}
+@media (max-width:560px){
+  #analysisSummary .sumGrid{grid-template-columns:repeat(4,1fr);gap:4px}
+  #analysisSummary .sumItem{padding:5px 5px}
+  #analysisSummary .sumItem span{font-size:9px}
+  #analysisSummary .sumItem b{font-size:12px}
+  .analysisCard{padding:17px 14px calc(15px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .analysisCard h2{font-size:19px}
+}
 .setRow{display:flex;gap:6px;align-items:center;margin-top:7px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
 .setRow select{min-height:36px;font-size:13px}
 .setRow button{min-height:36px;font-size:12.5px;padding:5px 9px}
@@ -149,7 +198,7 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
 <body>
 <div id="app">
   <header>
-    <div class="logo">Piannollta<small>バージョン 4</small></div>
+    <div class="logo">Piannollta<small>バージョン 5</small></div>
     <div id="saveState"></div>
   </header>
   <div id="titleRow">
@@ -166,6 +215,13 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
     <!-- accept を付けると Android でアプリ選択シートが出るため、あえて指定しない。形式は選択後に検証する -->
     <input id="fileInput" type="file" hidden>
     <span id="engineBadge">採譜エンジン：未読み込み</span>
+    <select id="analysisModeSel" aria-label="解析モード">
+      <option value="high" selected>高精度解析（推奨）</option>
+      <option value="standard">標準解析（速い）</option>
+    </select>
+    <div id="engineReason"></div>
+    <div id="analysisSummary" aria-live="polite"></div>
+    <div id="tempoCandidates"></div>
     <div id="detailRows">
     <div class="seg" id="modeSeg">
       <button data-mode="melody" class="on">メロディだけ</button>
@@ -196,6 +252,12 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
       <span style="font-size:11px">倍／半分にズレたらここで修正</span>
     </div>
     <div class="setRow">
+      <span class="lab">拍への吸着</span>
+      <input id="quantRange" type="range" min="0" max="100" value="70" aria-label="拍への吸着の強さ">
+      <span id="quantVal">70%</span>
+      <span style="font-size:11px">強いほど拍ぴったり、弱いほど元のタイミング</span>
+    </div>
+    <div class="setRow">
       <span class="lab">コード</span>
       <button id="chordReroll">🎲 コードを振り直す</button>
       <select id="keySel" aria-label="キー"></select>
@@ -223,7 +285,7 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
       <button id="drumReroll">🎲 振り直す</button>
     </div>
     </div>
-    <button id="panelToggle">感度・テンポ・コード・ドラム設定を隠す ▲</button>
+    <button id="panelToggle">感度・吸着・テンポ・コード・ドラム設定を隠す ▲</button>
     <div id="progWrap"><div id="prog"></div></div>
     <div id="status">端末内のMP3 / Ogg ファイル（WAV・M4Aも可）を選ぶと、テンポと音を自動で読み取ってピアノロールに並べます。下のサンプル曲はそのまま編集・再生できます。</div>
   </div>
@@ -329,8 +391,8 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
   <div class="sheetCard">
     <h2>使い方</h2>
     <div class="help">
-      <b>採譜</b>：端末内のMP3 / Ogg（WAV・M4Aも可）ファイルを選ぶと、AI（Spotify Basic Pitch）がテンポと音を読み取ります。長い曲は少し時間がかかります。上のバッジで「AI採譜使用中」か「簡易採譜（フォールバック）」か確認できます。<br>
-      <b>感度</b>：音が多すぎ／少なすぎるときは感度スライダーを動かして「再解析」。テンポが倍／半分にズレたら ÷2・×2 ボタンで直せます。<br>
+      <b>採譜</b>：端末内のMP3 / Ogg（WAV・M4Aも可）ファイルを選ぶと、AI（Spotify Basic Pitch）がテンポと音を読み取ります。「高精度解析」ではロード画面を出して、曲全体を2回推論して照合し、テンポ候補・拍の頭・小節頭まで合わせ直します。上のバッジで「AI採譜使用中」か「簡易採譜（フォールバック）」か確認でき、フォールバック時は理由も小さく表示されます。<br>
+      <b>感度・吸着</b>：音が多すぎ／少なすぎるときは感度スライダーを動かして「再解析」。「拍への吸着」で、音符を拍グリッドへ寄せる強さを調整できます。解析後はBPM候補が信頼度付きで出るので、違うと思ったら候補をタップしてください。÷2・×2 でも直せます。<br>
       <b>コード</b>：小節バーのコード名をタップで変更。「コードを振り直す」で別進行、キー＋雰囲気から定番進行の生成もできます。伴奏はコードに追従します。<br>
       <b>ドラム</b>：ONにするとスタイル別のドラムが自動生成されます（再生・WAV・MIDI書き出しに含まれます）。<br>
       <b>モード</b>：「メロディだけ」「伴奏付きアレンジ」「採譜そのまま」はいつでも切り替えられます（切り替えると音符が作り直されます。↩戻すで戻れます）。<br>
@@ -342,6 +404,25 @@ header{display:flex;align-items:baseline;gap:10px;padding:10px 14px 4px}
       <b>書き出し</b>：MIDI保存 / WAV保存でファイルにできます。
     </div>
     <div class="rowBtns"><button data-close>閉じる</button></div>
+  </div>
+</div>
+<div id="analysisOverlay" role="dialog" aria-modal="true" aria-labelledby="analysisTitle">
+  <div class="analysisCard">
+    <h2 id="analysisTitle">高精度解析中…</h2>
+    <div id="analysisFile"></div>
+    <div id="analysisOverallWrap"><div id="analysisOverall"></div></div>
+    <div id="analysisMeta"><span id="analysisModeLabel">高精度解析</span><span id="analysisElapsed">0秒</span></div>
+    <ol id="analysisStages">
+      <li data-stage="load"><span class="stageIcon">1</span><div><div class="stageTop"><span>読み込み</span><span class="stagePct">0%</span></div><div class="stageBarWrap"><div class="stageBar"></div></div></div></li>
+      <li data-stage="tempo"><span class="stageIcon">2</span><div><div class="stageTop"><span>テンポ検出</span><span class="stagePct">0%</span></div><div class="stageBarWrap"><div class="stageBar"></div></div></div></li>
+      <li data-stage="ai"><span class="stageIcon">3</span><div><div class="stageTop"><span>AI採譜</span><span class="stagePct">0%</span></div><div class="stageBarWrap"><div class="stageBar"></div></div></div></li>
+      <li data-stage="shape"><span class="stageIcon">4</span><div><div class="stageTop"><span>音符整形</span><span class="stagePct">0%</span></div><div class="stageBarWrap"><div class="stageBar"></div></div></div></li>
+      <li data-stage="melody"><span class="stageIcon">5</span><div><div class="stageTop"><span>メロディ抽出</span><span class="stagePct">0%</span></div><div class="stageBarWrap"><div class="stageBar"></div></div></div></li>
+      <li data-stage="chord"><span class="stageIcon">6</span><div><div class="stageTop"><span>コード推定</span><span class="stagePct">0%</span></div><div class="stageBarWrap"><div class="stageBar"></div></div></div></li>
+      <li data-stage="accomp"><span class="stageIcon">7</span><div><div class="stageTop"><span>伴奏生成</span><span class="stagePct">0%</span></div><div class="stageBarWrap"><div class="stageBar"></div></div></div></li>
+    </ol>
+    <div id="analysisDetail">音源を読み込んでいます…</div>
+    <button id="analysisCancel">解析をキャンセル</button>
   </div>
 </div>
 <div id="toast"></div>
@@ -364,7 +445,8 @@ var state = {
   id: null, title: "サンプル曲", bpm: 96, sig: 4, mode: "melody", pattern: "arp",
   notes: [], rawNotes: null, rawOffset: 0, chords: {}, chordTrack: {}, totalBeats: 32,
   selId: null, playBeat: 0, loop: false, snap: true, quant: 0.5,
-  sensitivity: 50, engine: "idle", tempoConf: null,
+  sensitivity: 50, engine: "idle", engineReason: "", tempoConf: null,
+  analysisMode: "high", quantizeStrength: 70, tempoCandidates: [], analysisInfo: null,
   accompSeed: 1, chordSeed: 1, keyRoot: 0, keyMode: "major",
   drumOn: false, drumVol: 70, drumStyle: "pops", drumSeed: 1
 };
@@ -377,12 +459,18 @@ function mulberry32(seed){
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function setEngine(kind, label){
+function setEngine(kind, label, reason){
   state.engine = kind;
+  if (reason !== undefined) state.engineReason = reason || "";
   var b = $("engineBadge"); if (!b) return;
   b.className = kind === "ai" ? "ai" : kind === "fallback" ? "fallback" : kind === "loading" ? "loading" : "";
   b.id = "engineBadge";
   b.textContent = label;
+  var r = $("engineReason");
+  if (r){
+    r.textContent = state.engineReason || "";
+    r.classList.toggle("show", !!state.engineReason);
+  }
 }
 var pxBeat = 52, rowH = 19;
 var KB_W = 52, RULER_H = 30;
@@ -397,6 +485,141 @@ function setStatus(html){ $("status").innerHTML = html; }
 function setProgress(p){
   $("progWrap").style.display = (p == null) ? "none" : "block";
   if (p != null) $("prog").style.width = Math.round(clamp(p,0,1)*100) + "%";
+}
+function nextFrame(){
+  return new Promise(function(res){
+    requestAnimationFrame(function(){ setTimeout(res, 0); });
+  });
+}
+/* ---------- Full-screen analysis loading overlay ---------- */
+var ANALYSIS_STAGES = [
+  { key:"load", weight:0.08 }, { key:"tempo", weight:0.12 }, { key:"ai", weight:0.50 },
+  { key:"shape", weight:0.10 }, { key:"melody", weight:0.08 },
+  { key:"chord", weight:0.06 }, { key:"accomp", weight:0.06 }
+];
+var analysisRun = null;
+function cancelledError(){
+  var e = new Error("解析をキャンセルしました"); e.cancelled = true; return e;
+}
+function checkCancelled(run){ if (run && run.cancelled) throw cancelledError(); }
+function startAnalysisOverlay(fileName){
+  var run = { cancelled:false, startedAt:Date.now(), stage:"load", progress:{}, timer:0 };
+  ANALYSIS_STAGES.forEach(function(st){ run.progress[st.key] = 0; });
+  analysisRun = run;
+  $("analysisTitle").textContent = state.analysisMode === "high" ? "高精度解析中…" : "解析中…";
+  $("analysisModeLabel").textContent = state.analysisMode === "high"
+    ? "高精度解析（2回推論して照合）" : "標準解析";
+  $("analysisFile").textContent = fileName || "";
+  $("analysisCancel").disabled = false;
+  $("analysisCancel").textContent = "解析をキャンセル";
+  $("analysisOverlay").classList.add("show");
+  setAnalysisStage(run, "load", 0, "音源を読み込んでいます…");
+  run.timer = setInterval(function(){
+    var sec = Math.floor((Date.now() - run.startedAt) / 1000);
+    $("analysisElapsed").textContent = sec < 60 ? sec + "秒"
+      : Math.floor(sec/60) + "分" + (sec%60) + "秒";
+  }, 500);
+  return run;
+}
+function setAnalysisStage(run, key, progress, detail){
+  if (!run) return;
+  var order = ANALYSIS_STAGES.map(function(st){ return st.key; });
+  var idx = order.indexOf(key);
+  run.stage = key;
+  run.progress[key] = clamp(progress || 0, 0, 1);
+  ANALYSIS_STAGES.forEach(function(st, i){
+    if (i < idx) run.progress[st.key] = 1;
+    var li = document.querySelector('#analysisStages li[data-stage="' + st.key + '"]');
+    if (!li) return;
+    li.classList.toggle("done", i < idx || run.progress[st.key] >= 1);
+    li.classList.toggle("active", i === idx && run.progress[st.key] < 1);
+    li.querySelector(".stageIcon").textContent =
+      (i < idx || run.progress[st.key] >= 1) ? "✓" : String(i + 1);
+    li.querySelector(".stagePct").textContent = Math.round(run.progress[st.key] * 100) + "%";
+    li.querySelector(".stageBar").style.width = Math.round(run.progress[st.key] * 100) + "%";
+  });
+  var overall = 0;
+  ANALYSIS_STAGES.forEach(function(st){ overall += st.weight * run.progress[st.key]; });
+  $("analysisOverall").style.width = Math.round(overall * 100) + "%";
+  if (detail) $("analysisDetail").textContent = detail;
+  setProgress(overall);
+}
+function finishAnalysisOverlay(run){
+  if (run && run.timer) clearInterval(run.timer);
+  if (analysisRun === run) analysisRun = null;
+  $("analysisOverlay").classList.remove("show");
+  setProgress(null);
+}
+$("analysisCancel").addEventListener("click", function(){
+  if (!analysisRun) return;
+  analysisRun.cancelled = true;
+  this.disabled = true;
+  this.textContent = "キャンセルしています…";
+  $("analysisDetail").textContent = "キャンセルしています。元の曲はそのまま残ります…";
+});
+/* ---------- Analysis self-check summary + BPM candidates ---------- */
+function engineLabel(){
+  if (state.engine === "ai") return "AI Basic Pitch";
+  if (state.engine === "fallback") return "簡易採譜";
+  if (state.engine === "loading") return "AI採譜 読み込み中";
+  return "未解析";
+}
+function renderAnalysisSummary(){
+  var box = $("analysisSummary"); if (!box) return;
+  var info = state.analysisInfo;
+  var wasAnalyzed = !!info || (state.rawNotes && state.rawNotes.length &&
+    (state.engine === "ai" || state.engine === "fallback" || state.tempoConf != null));
+  if (!wasAnalyzed){
+    box.className = ""; box.innerHTML = ""; return;
+  }
+  info = info || {};
+  var key = info.key || (state.rawNotes && state.rawNotes.length ? estimateKey(rawToBeats()) : "-");
+  var rawCount = info.rawCount != null ? info.rawCount
+    : (state.rawNotes ? state.rawNotes.length : state.notes.length);
+  var bars = info.bars || songBars();
+  var conf = state.tempoConf == null ? "-" : Math.round(state.tempoConf * 100) + "%";
+  box.className = "show";
+  box.innerHTML =
+    '<div class="sumTitle">解析結果チェック</div><div class="sumGrid">' +
+    '<div class="sumItem"><span>テンポ</span><b>BPM ' + Math.round(state.bpm) + '</b></div>' +
+    '<div class="sumItem"><span>テンポ信頼度</span><b>' + conf + '</b></div>' +
+    '<div class="sumItem"><span>キー推定</span><b>' + escapeHtml(key) + '</b></div>' +
+    '<div class="sumItem"><span>採譜した音符</span><b>' + rawCount + '個</b></div>' +
+    '<div class="sumItem"><span>表示中の音符</span><b>' + state.notes.length + '個</b></div>' +
+    '<div class="sumItem"><span>小節数</span><b>' + bars + '小節</b></div>' +
+    '<div class="sumItem"><span>エンジン</span><b>' + escapeHtml(info.engineLabel || engineLabel()) + '</b></div>' +
+    '<div class="sumItem"><span>解析モード</span><b>' +
+      (state.analysisMode === "high" ? "高精度" : "標準") + '</b></div>' +
+    '</div>';
+}
+function renderTempoCandidates(){
+  var box = $("tempoCandidates"); if (!box) return;
+  var cands = state.tempoCandidates || [];
+  box.innerHTML = "";
+  box.classList.toggle("show", cands.length > 1);
+  if (cands.length <= 1) return;
+  var lab = document.createElement("span");
+  lab.textContent = "BPM候補（タップで切替）";
+  box.appendChild(lab);
+  cands.slice(0, 5).forEach(function(c){
+    var b = document.createElement("button");
+    b.className = Math.abs(c.bpm - state.bpm) < 1.5 ? "on" : "";
+    b.innerHTML = "BPM " + Math.round(c.bpm) + " <small>" +
+      Math.round(clamp(c.conf || 0, 0, 1) * 100) + "%</small>";
+    b.addEventListener("click", function(){ selectTempoCandidate(c); });
+    box.appendChild(b);
+  });
+}
+function selectTempoCandidate(c){
+  if (!c || Math.abs(c.bpm - state.bpm) < 0.5) return;
+  pushHistory();
+  state.bpm = clamp(Math.round(c.bpm), 30, 260);
+  if (c.offset != null) state.rawOffset = c.offset;
+  if (c.conf != null) state.tempoConf = c.conf;
+  if (state.rawNotes && state.rawNotes.length) applyMode();
+  syncControls(); renderRoll(); autosave();
+  toast("BPM " + state.bpm + " の候補に切り替えました");
+  if (playing) startPlayback(state.playBeat);
 }
 
 /* ============ Audio engine ============ */
@@ -697,10 +920,13 @@ function scrollToBeat(beat, pitch){
 /* ============ History ============ */
 var undoStack = [], redoStack = [];
 function snapshot(){
-  return JSON.stringify({ notes: state.notes, chords: state.chords, chordTrack: state.chordTrack,
+  return { json: JSON.stringify({ notes: state.notes, chords: state.chords, chordTrack: state.chordTrack,
     bpm: state.bpm, sig: state.sig, mode: state.mode, pattern: state.pattern, title: state.title,
     accompSeed: state.accompSeed, chordSeed: state.chordSeed,
-    keyRoot: state.keyRoot, keyMode: state.keyMode });
+    keyRoot: state.keyRoot, keyMode: state.keyMode }),
+    rawNotes: state.rawNotes, rawOffset: state.rawOffset, tempoConf: state.tempoConf,
+    tempoCandidates: state.tempoCandidates, analysisInfo: state.analysisInfo,
+    quantizeStrength: state.quantizeStrength };
 }
 function pushHistory(){
   undoStack.push(snapshot());
@@ -708,8 +934,14 @@ function pushHistory(){
   redoStack = [];
   updateUndoBtns();
 }
-function restoreSnap(s){
-  var o = JSON.parse(s);
+function restoreSnap(snap){
+  var o = JSON.parse(typeof snap === "string" ? snap : snap.json);
+  if (typeof snap !== "string"){
+    state.rawNotes = snap.rawNotes; state.rawOffset = snap.rawOffset || 0;
+    state.tempoConf = snap.tempoConf; state.tempoCandidates = snap.tempoCandidates || [];
+    state.analysisInfo = snap.analysisInfo || null;
+    if (snap.quantizeStrength != null) state.quantizeStrength = snap.quantizeStrength;
+  }
   state.notes = o.notes; state.chords = o.chords || {}; state.chordTrack = o.chordTrack || {};
   state.bpm = o.bpm;
   state.sig = o.sig; state.mode = o.mode; state.pattern = o.pattern; state.title = o.title;
@@ -988,6 +1220,11 @@ function syncControls(){
   $("accompRow").style.display = state.mode === "accomp" ? "flex" : "none";
   $("sensRange").value = state.sensitivity;
   $("sensVal").textContent = state.sensitivity;
+  $("analysisModeSel").value = state.analysisMode || "high";
+  $("quantRange").value = state.quantizeStrength;
+  $("quantVal").textContent = state.quantizeStrength + "%";
+  renderTempoCandidates();
+  renderAnalysisSummary();
   $("tempoConf").textContent = state.tempoConf == null ? "信頼度 -" :
     "信頼度 " + Math.round(state.tempoConf * 100) + "%";
   $("drumToggle").textContent = state.drumOn ? "ON" : "OFF";
@@ -1017,7 +1254,7 @@ function buildKeyOptions(){
 function setBpm(v, fromTap){
   state.bpm = clamp(Math.round(v), 30, 260);
   $("bpmInput").value = state.bpm;
-  updatePosLabel(); autosave();
+  updatePosLabel(); renderTempoCandidates(); renderAnalysisSummary(); autosave();
   if (playing) startPlayback(state.playBeat);
 }
 $("bpmInput").addEventListener("change", function(){ setBpm(+this.value || 96); });
@@ -1060,7 +1297,7 @@ $("modeSeg").addEventListener("click", function(e){
   if (b.dataset.mode === state.mode) return;
   state.mode = b.dataset.mode; syncControls();
   if (state.rawNotes && state.rawNotes.length){
-    pushHistory(); applyMode(); renderRoll(); autosave();
+    pushHistory(); applyMode(); renderRoll(); renderAnalysisSummary(); autosave();
     toast(modeLabel() + "に切り替えました");
   } else {
     toast("音源を採譜すると、このモードで並びます");
@@ -1077,7 +1314,7 @@ $("panelToggle").addEventListener("click", function(){
   var d = $("detailRows");
   var hidden = d.style.display === "none";
   d.style.display = hidden ? "" : "none";
-  this.textContent = hidden ? "感度・テンポ・コード・ドラム設定を隠す ▲" : "感度・テンポ・コード・ドラム設定 ▼";
+  this.textContent = hidden ? "感度・吸着・テンポ・コード・ドラム設定を隠す ▲" : "感度・吸着・テンポ・コード・ドラム設定 ▼";
 });
 function modeLabel(){
   return state.mode === "melody" ? "メロディだけ" : state.mode === "accomp" ? "伴奏付きアレンジ" : "採譜そのまま";
@@ -1096,32 +1333,97 @@ $("sensRange").addEventListener("input", function(){
   $("sensVal").textContent = state.sensitivity;
 });
 $("sensRange").addEventListener("change", function(){ autosave(); });
-$("reanalyzeBtn").addEventListener("click", function(){
-  if (lastFrames && lastFrames.length){
-    var notes = decodeFrames(sensitivityParams(state.sensitivity));
-    if (!notes.length){ toast("この感度では音が見つかりませんでした"); return; }
-    applyRawNotes(notes, "感度 " + state.sensitivity + " で再解析しました（音符 " + notes.length + "個）");
-    setStatus("感度 <b>" + state.sensitivity + "</b> で再解析しました。音符 " + notes.length +
-      "個（AI採譜 Basic Pitch）。");
-  } else if (lastSamples){
-    /* fallback was used: retry AI, else redo fallback */
-    var btn = this; btn.disabled = true;
-    setStatus("AI採譜（Basic Pitch）を再試行しています…");
-    setProgress(0.15);
-    runBasicPitch(lastSamples, function(p){ setProgress(p); }).then(function(notes){
-      setProgress(null); btn.disabled = false;
-      setEngine("ai", "AI採譜（Basic Pitch）使用中");
-      applyRawNotes(notes, "AI採譜で再解析しました");
-    }).catch(function(){
-      setProgress(null); btn.disabled = false;
-      setEngine("fallback", "簡易採譜（フォールバック）使用中");
-      var notes = postProcessNotes(fallbackTranscribe(lastSamples, 22050));
-      applyRawNotes(notes, "簡易採譜で再解析しました");
-    });
-  } else {
-    toast("先に音源ファイルを選んで採譜してね");
-  }
+$("analysisModeSel").addEventListener("change", function(){
+  state.analysisMode = this.value;
+  renderAnalysisSummary(); autosave();
+  toast(state.analysisMode === "high"
+    ? "高精度解析にしました（次回から2回推論して照合します）"
+    : "標準解析にしました（速い代わりに精度は少し落ちます）");
 });
+$("quantRange").addEventListener("input", function(){
+  state.quantizeStrength = +this.value;
+  $("quantVal").textContent = state.quantizeStrength + "%";
+});
+$("quantRange").addEventListener("change", function(){
+  if (state.rawNotes && state.rawNotes.length){
+    pushHistory(); applyMode(); renderRoll();
+    toast("拍への吸着 " + state.quantizeStrength + "% で並べ直しました");
+  }
+  autosave();
+});
+$("reanalyzeBtn").addEventListener("click", function(){
+  if (analyzing) return;
+  if (!lastFrames && !lastSamples){ toast("先に音源ファイルを選んで採譜してね"); return; }
+  reanalyzeCurrent();
+});
+async function reanalyzeCurrent(){
+  ensureAudio(); stopPlayback();
+  analyzing = true;
+  $("fileBtn").disabled = true;
+  var run = startAnalysisOverlay(state.title || "再解析");
+  try {
+    var notes, ai = true, reason = "";
+    if (lastFrames && lastFrames.length){
+      setAnalysisStage(run, "load", 1, "前回のAI推論結果を再利用します");
+      setAnalysisStage(run, "tempo", 1, "テンポは音符から合わせ直します");
+      setAnalysisStage(run, "ai", 1, "感度 " + state.sensitivity + " で音符を拾い直します");
+      await nextFrame(); checkCancelled(run);
+      setAnalysisStage(run, "shape", 0.05, "感度 " + state.sensitivity + " で音符を拾い直しています…");
+      notes = await decodeFramesAsync(sensitivityParams(state.sensitivity), function(pp){
+        setAnalysisStage(run, "shape", 0.05 + pp*0.4, "感度 " + state.sensitivity + " で音符を拾い直しています…");
+      }, run);
+    } else {
+      setAnalysisStage(run, "load", 1, "前回の音源を再利用します");
+      setAnalysisStage(run, "tempo", 0.4, "テンポを検出し直しています…");
+      await nextFrame();
+      var oe = await onsetEnvelopeAsync(lastSamples, 22050, function(pp){
+        setAnalysisStage(run, "tempo", pp*0.8, "テンポを検出し直しています…");
+      }, run);
+      var tempo0 = detectTempo(lastSamples, 22050, oe);
+      setAnalysisStage(run, "tempo", 1, "テンポ候補 BPM " + tempo0.bpm);
+      setAnalysisStage(run, "ai", 0, "AI採譜（Basic Pitch）を再試行しています…");
+      try {
+        notes = await runBasicPitch(lastSamples, function(pp){
+          setAnalysisStage(run, "ai", pp, aiStageDetail(pp));
+        }, run);
+      } catch(err){
+        if (err && err.cancelled) throw err;
+        ai = false;
+        reason = "理由：" + (err && err.message ? err.message : "AIモデルの読み込み失敗");
+        setEngine("fallback", "簡易採譜（フォールバック）使用中", reason);
+        notes = postProcessNotes(await fallbackTranscribe(lastSamples, 22050, function(pp){
+          setAnalysisStage(run, "ai", pp, "簡易採譜で音を拾っています…");
+        }, run));
+      }
+      run.tempo = tempo0;
+    }
+    if (!notes.length) throw new Error("この感度では音が見つかりませんでした");
+    await commitAnalysis(run, notes, run.tempo || null, {
+      ai: ai, reason: reason, title: state.title
+    });
+    toast("再解析しました🎹");
+  } catch(err){
+    if (err && err.cancelled){
+      setStatus("再解析をキャンセルしました。元の曲はそのままです。");
+      toast("キャンセルしました");
+    } else {
+      setStatus(escapeHtml(err && err.message ? err.message : "再解析に失敗しました"));
+      toast("再解析できませんでした");
+    }
+  } finally {
+    analyzing = false;
+    $("fileBtn").disabled = false;
+    finishAnalysisOverlay(run);
+  }
+}
+function aiStageDetail(pp){
+  if (state.analysisMode !== "high")
+    return pp < 0.16 ? "AIモデルを読み込んでいます…" : "曲全体をAIが聴いて音を拾っています…";
+  if (pp < 0.16) return "AIモデルを読み込んでいます…（初回だけ時間がかかります）";
+  if (pp < 0.56) return "1回目の推論：曲全体を省略なしで聴いています…";
+  if (pp < 0.94) return "2回目の推論：ずらした窓で聴き直して照合しています…";
+  return "2回の推論結果を照合しています…";
+}
 function scaleTempo(factor){
   var newBpm = clamp(Math.round(state.bpm * factor), 30, 260);
   if (newBpm === state.bpm) return;
@@ -1274,15 +1576,16 @@ function fft(re, im){
     }
   }
 }
-/* Spectral-flux onset envelope */
-function onsetEnvelope(samples, sr){
+/* Spectral-flux onset envelope (multi-band: kick / body / hats tracked
+   separately so one loud band cannot drown the beat). */
+function onsetEnvelopeCore(samples, sr, onProg, run){
   var N = 1024, hop = 256;
   var frames = Math.max(1, Math.floor((samples.length - N) / hop));
-  var env = new Float32Array(frames);
+  var bands = [new Float32Array(frames), new Float32Array(frames), new Float32Array(frames)];
   var prev = null;
   var win = new Float32Array(N);
   for (var i=0;i<N;i++) win[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/(N-1));
-  for (var f=0; f<frames; f++){
+  function processFrame(f){
     var re = new Float32Array(N), im = new Float32Array(N);
     var off = f*hop;
     for (var j=0;j<N;j++) re[j] = (samples[off+j]||0) * win[j];
@@ -1290,16 +1593,51 @@ function onsetEnvelope(samples, sr){
     var mag = new Float32Array(N/2);
     for (var k=0;k<N/2;k++) mag[k] = Math.log(1 + Math.hypot(re[k], im[k]) * 8);
     if (prev){
-      var flux = 0;
+      /* bin width = sr/N ~= 21.5Hz: low <260Hz, mid 260-2k, high >2k */
+      var flux = [0,0,0];
       for (var k2=2;k2<N/2;k2++){
         var d = mag[k2]-prev[k2];
-        if (d>0) flux += d * (1.1/(1+k2/64) + 0.55);   /* favour kick/bass bands */
+        if (d<=0) continue;
+        if (k2 < 12) flux[0] += d * 1.25;
+        else if (k2 < 93) flux[1] += d * 0.85;
+        else flux[2] += d * 0.5;
       }
-      env[f] = flux;
+      bands[0][f]=flux[0]; bands[1][f]=flux[1]; bands[2][f]=flux[2];
     }
     prev = mag;
   }
-  return { env: env, hopSec: hop/sr };
+  function combine(){
+    var env = new Float32Array(frames);
+    var weights = [1.15, 0.9, 0.55];
+    for (var b=0;b<3;b++){
+      var sorted = Array.from(bands[b]).sort(function(a,c){ return a-c; });
+      var p95 = sorted[Math.min(sorted.length-1, Math.floor(sorted.length*0.95))] || 1;
+      if (p95 <= 0) p95 = 1;
+      for (var f=0;f<frames;f++)
+        env[f] += weights[b] * Math.min(1.25, bands[b][f] / p95);
+    }
+    return { env: env, hopSec: hop/sr };
+  }
+  if (!onProg && !run){
+    for (var f=0;f<frames;f++) processFrame(f);
+    return combine();
+  }
+  return (async function(){
+    for (var f=0;f<frames;f++){
+      processFrame(f);
+      if (f % 700 === 699){
+        checkCancelled(run);
+        if (onProg) onProg(f/frames);
+        await nextFrame();
+      }
+    }
+    if (onProg) onProg(1);
+    return combine();
+  })();
+}
+function onsetEnvelope(samples, sr){ return onsetEnvelopeCore(samples, sr, null, null); }
+function onsetEnvelopeAsync(samples, sr, onProg, run){
+  return onsetEnvelopeCore(samples, sr, onProg, run);
 }
 function combScore(x, lag){
   /* autocorrelation at lag, 2*lag, 3*lag + comb (beat-grid) energy */
@@ -1339,16 +1677,33 @@ function dpBeatTrack(x, hopSec, bpm){
   beats.reverse();
   return beats;
 }
-function detectTempo(samples, sr){
-  var oe = onsetEnvelope(samples, sr);
+function phaseForBpm(x, hopSec, bpm){
+  var beatSec = 60/bpm, beatFrames = beatSec/hopSec;
+  var bestPhase = 0, bestScore = -1;
+  var steps = 32;
+  for (var s=0;s<steps;s++){
+    var ph = beatFrames * s/steps, score = 0, cnt = 0;
+    for (var t=ph;t<x.length;t+=beatFrames){
+      var idx = Math.round(t);
+      score += (x[idx]||0) + 0.45*((x[idx-1]||0)+(x[idx+1]||0));
+      cnt++;
+    }
+    score /= Math.max(1,cnt);
+    if (score > bestScore){ bestScore = score; bestPhase = ph*hopSec; }
+  }
+  return { offset: bestPhase % beatSec, score: bestScore };
+}
+function detectTempo(samples, sr, oe){
+  oe = oe || onsetEnvelope(samples, sr);
   var env = oe.env, hopSec = oe.hopSec;
   var mean = 0, i;
   for (i=0;i<env.length;i++) mean += env[i];
   mean /= Math.max(1, env.length);
+  var sortedEnv = Array.from(env).sort(function(a,b){ return a-b; });
+  var p97 = sortedEnv[Math.min(sortedEnv.length-1, Math.floor(sortedEnv.length*0.97))] || 1;
   var x = new Float32Array(env.length);
-  var xmax = 0;
-  for (i=0;i<env.length;i++){ x[i] = Math.max(0, env[i] - mean*0.65); if (x[i]>xmax) xmax=x[i]; }
-  if (xmax > 0) for (i=0;i<x.length;i++) x[i] /= xmax;
+  for (i=0;i<env.length;i++)
+    x[i] = clamp(Math.max(0, env[i] - mean*0.55) / Math.max(0.001, p97 - mean*0.55), 0, 1.25);
   var cands = [];
   for (var bpm=40; bpm<=208; bpm+=0.25){
     var lag = 60/bpm/hopSec;
@@ -1357,11 +1712,13 @@ function detectTempo(samples, sr){
     var pref = Math.exp(-Math.pow(Math.log2(bpm/112), 2) / 1.9);
     cands.push({ bpm: bpm, score: score * (0.42 + 0.58*pref), raw: score, pref: pref });
   }
-  if (!cands.length) return { bpm: 96, offset: 0, conf: 0.2, env: x, hopSec: hopSec };
+  if (!cands.length)
+    return { bpm: 96, offset: 0, conf: 0.2, env: x, hopSec: hopSec,
+             candidates: [{ bpm:96, offset:0, conf:0.2 }] };
   cands.sort(function(a,b){ return b.score - a.score; });
   /* DP beat tracking on top candidates, pick best mean onset-on-beat */
   var tried = [], best = null;
-  for (var ci=0; ci<cands.length && tried.length<5; ci++){
+  for (var ci=0; ci<cands.length && tried.length<7; ci++){
     var cb = cands[ci].bpm;
     if (tried.some(function(t){ return Math.abs(Math.log2(cb/t)) < 0.06; })) continue;
     tried.push(cb);
@@ -1390,68 +1747,217 @@ function detectTempo(samples, sr){
       var t = bt*hopSec; return ((t % beatSec) + beatSec) % beatSec;
     }).sort(function(a,b){ return a-b; });
     offset = phases[Math.floor(phases.length/2)];
-    /* circular fix: if phases wrap around 0, shift */
     if (phases[phases.length-1] - phases[0] > beatSec*0.7){
-      var shifted = phases.map(function(p){ return p < beatSec/2 ? p+beatSec : p; })
+      var shifted = phases.map(function(pp){ return pp < beatSec/2 ? pp+beatSec : pp; })
                           .sort(function(a,b){ return a-b; });
       offset = shifted[Math.floor(shifted.length/2)] % beatSec;
     }
   } else {
-    var beatFrames = beatSec/hopSec, bs = -1;
-    for (var ph=0; ph<beatFrames; ph+=0.5){
-      var s2 = 0;
-      for (var bt2=ph; bt2<x.length; bt2+=beatFrames){
-        var idx = Math.round(bt2);
-        s2 += (x[idx]||0) + 0.5*((x[idx-1]||0)+(x[idx+1]||0));
-      }
-      if (s2 > bs){ bs = s2; offset = ph*hopSec; }
-    }
+    offset = phaseForBpm(x, hopSec, bpmF).offset;
   }
-  /* confidence: separation from runner-up + on-beat strength */
   var runner = cands.length > 1 ? cands[1].score : 0;
   var sep = cands[0].score > 0 ? clamp((cands[0].score-runner)/cands[0].score, 0, 1) : 0;
   var conf = clamp(0.25 + sep*0.9 + best.onBeat*0.55, 0.05, 0.97);
+  /* BPM candidates with confidence (for the tap-to-switch chips) */
+  var topScore = cands[0].score || 1;
+  var candList = [{ bpm: Math.round(bpmF), offset: (offset + 0.02) % beatSec, conf: conf }];
+  var seenBpm = [bpmF];
+  for (var cj=0; cj<cands.length && candList.length<6; cj++){
+    var cbpm = cands[cj].bpm;
+    while (cbpm < 62) cbpm *= 2;
+    while (cbpm > 184) cbpm /= 2;
+    if (seenBpm.some(function(v){ return Math.abs(Math.log2(cbpm/v)) < 0.035; })) continue;
+    seenBpm.push(cbpm);
+    candList.push({
+      bpm: Math.round(cbpm),
+      offset: phaseForBpm(x, hopSec, cbpm).offset,
+      conf: clamp(conf * (0.35 + 0.6 * cands[cj].score/topScore), 0.05, 0.95)
+    });
+  }
+  [bpmF*2, bpmF/2].forEach(function(v){
+    if (v < 40 || v > 220) return;
+    if (seenBpm.some(function(u){ return Math.abs(Math.log2(v/u)) < 0.035; })) return;
+    seenBpm.push(v);
+    candList.push({ bpm: Math.round(v), offset: phaseForBpm(x, hopSec, v).offset,
+                    conf: clamp(conf*0.68, 0.05, 0.9) });
+  });
+  candList.sort(function(a,b){ return b.conf - a.conf; });
   return { bpm: Math.round(bpmF), offset: (offset + 0.02) % beatSec, conf: conf,
-           env: x, hopSec: hopSec };
+           env: x, hopSec: hopSec, candidates: candList };
 }
-/* Refine tempo using transcribed note onsets (IOI + comb over onset times) */
+/* Refine tempo using transcribed note onsets.
+   Scoring is per-onset (not per-beat) with an empty-beat penalty, so the
+   half/double-tempo traps that a plain comb filter falls into are avoided:
+   half tempo misaligns every other onset, double tempo leaves half the
+   beats empty. Phase is then refined by circular mean, and the bar phase
+   (downbeat) is aligned from bass/accent evidence. */
+function alignDownbeat(notes, bpm, phase, sig, env, hopSec){
+  var beatSec = 60/bpm, barSec = beatSec * sig;
+  if (!notes || !notes.length) return phase;
+  var first = notes[0].start;
+  var scores = [];
+  for (var k=0;k<sig;k++){
+    var down = phase + k*beatSec, score = 0;
+    notes.forEach(function(n){
+      var rel = ((n.start - down) % barSec + barSec) % barSec;
+      var d = Math.min(rel, barSec-rel);
+      var w = 0.35 + (n.amp || 0.5);
+      if (n.pitch != null && n.pitch < 55) w *= 2.1;       /* bass marks the bar */
+      else if (n.pitch != null && n.pitch < 62) w *= 1.35;
+      if (n.dur > beatSec*0.9) w *= 1.25;
+      score += w * Math.exp(-Math.pow(d/0.055, 2));
+      /* chord-change proxy: a fresh pitch class on the downbeat */
+      if (d < 0.07) score += 0.12 * w;
+    });
+    if (env && hopSec){
+      var dur = notes[notes.length-1].start + 1;
+      for (var t=down; t<dur; t+=barSec){
+        var idx = Math.round(t/hopSec);
+        score += 0.9 * ((env[idx]||0) + 0.4*((env[idx-1]||0)+(env[idx+1]||0)));
+      }
+    }
+    /* songs very often start on the downbeat */
+    var relFirst = ((first - down) % barSec + barSec) % barSec;
+    var dFirst = Math.min(relFirst, barSec-relFirst);
+    if (first < barSec) score += 2.2 * Math.exp(-Math.pow(dFirst/0.07, 2));
+    scores.push(score);
+  }
+  var bestK = 0;
+  for (var k2=1;k2<sig;k2++) if (scores[k2] > scores[bestK]) bestK = k2;
+  var offset = phase + bestK*beatSec;
+  /* If the first downbeat falls after the first notes, those notes are a
+     pickup: shift the bar grid back one bar so they sit at the bar's end
+     instead of being clamped onto beat 1. */
+  if (offset > first + beatSec*0.45) offset -= barSec;
+  return offset;
+}
 function refineTempoWithNotes(notes, tempo){
-  if (!notes || notes.length < 8) return tempo;
+  if (!notes || notes.length < 8){
+    var t0 = { bpm: tempo.bpm, offset: tempo.offset, conf: tempo.conf,
+               env: tempo.env, hopSec: tempo.hopSec, candidates: tempo.candidates || [] };
+    t0.offset = alignDownbeat(notes || [], t0.bpm, ((t0.offset % (60/t0.bpm)) + 60/t0.bpm) % (60/t0.bpm),
+                              state.sig, tempo.env, tempo.hopSec);
+    return t0;
+  }
   var onsets = notes.map(function(n){
-    return { t: n.start, w: (0.4 + (n.amp||0.5)) * (n.pitch != null && n.pitch < 55 ? 1.8 : 1) };
-  })
-                    .sort(function(a,b){ return a.t-b.t; });
+    return { t: n.start, pitch: n.pitch,
+             w: (0.35 + (n.amp||0.5)) * (n.pitch != null && n.pitch < 55 ? 1.9 : 1) };
+  }).sort(function(a,b){ return a.t-b.t; });
+  var totalW = onsets.reduce(function(a,o){ return a+o.w; }, 0) || 1;
   var dur = onsets[onsets.length-1].t + 1;
+  /* inter-onset intervals between onset clusters (chords count once) */
+  var clusters = [];
+  onsets.forEach(function(o){
+    var last = clusters[clusters.length-1];
+    if (last && o.t - last.t < 0.045) last.w += o.w;
+    else clusters.push({ t:o.t, w:o.w });
+  });
+  var iois = [];
+  for (var ci=1;ci<clusters.length;ci++){
+    var iv = clusters[ci].t - clusters[ci-1].t;
+    if (iv > 0.09 && iv < 2.2) iois.push({ iv:iv, w:Math.min(clusters[ci].w, clusters[ci-1].w) });
+  }
   function combAt(bpm){
     var beat = 60/bpm, bestPhase = 0, bestScore = -1;
-    for (var ph=0; ph<beat; ph+=beat/24){
+    for (var ph=0; ph<beat; ph+=beat/32){
       var s = 0;
       onsets.forEach(function(o){
         var rel = ((o.t - ph) % beat + beat) % beat;
         var d = Math.min(rel, beat-rel);
-        s += o.w * Math.exp(-Math.pow(d/0.045, 2));
+        s += o.w * Math.exp(-Math.pow(d/0.042, 2));
         var rel2 = ((o.t - ph) % (beat/2) + beat/2) % (beat/2);
         var d2 = Math.min(rel2, beat/2-rel2);
-        s += o.w * 0.35 * Math.exp(-Math.pow(d2/0.045, 2));
+        s += o.w * 0.30 * Math.exp(-Math.pow(d2/0.042, 2));
       });
+      s /= totalW;
+      /* empty-beat penalty (kills the double-tempo trap) */
+      var nBeats = Math.max(1, Math.floor((dur - ph) / beat));
+      var filledSet = {};
+      clusters.forEach(function(c){
+        var pos = (c.t - ph) / beat;
+        var nearest = Math.round(pos);
+        if (nearest >= 0 && nearest < nBeats && Math.abs(pos-nearest) < 0.22)
+          filledSet[nearest] = 1;
+      });
+      var coverage = Object.keys(filledSet).length / nBeats;
+      s *= 0.52 + 0.48 * coverage;
       if (s > bestScore){ bestScore = s; bestPhase = ph; }
     }
-    return { score: bestScore / Math.max(1, dur/beat), phase: bestPhase };
+    /* IOI support: intervals should be simple multiples of the beat */
+    var beat2 = 60/bpm, ioiScore = 0, ioiW = 0;
+    iois.forEach(function(x){
+      var ratio = x.iv / beat2;
+      var nearest = Math.max(0.25, Math.round(ratio*2)/2);
+      var err = Math.abs(Math.log2(ratio/nearest));
+      ioiScore += x.w * Math.exp(-Math.pow(err/0.09, 2));
+      ioiW += x.w;
+    });
+    if (ioiW > 0) bestScore = bestScore*0.78 + (ioiScore/ioiW)*0.34;
+    /* bass/downbeat periodicity: the true bar length is where bass notes
+       keep landing on the downbeat. A doubled tempo halves the bar, so
+       only every other downbeat has bass — this breaks the eighth-note
+       double-tempo trap. */
+    var bassOnsets = onsets.filter(function(o){ return o.pitch != null && o.pitch < 55; });
+    if (bassOnsets.length >= 4){
+      var barSec = beat2 * state.sig, bestCov = 0;
+      for (var kk=0;kk<state.sig;kk++){
+        var downPhase = bestPhase + kk*beat2;
+        var nBars = Math.max(1, Math.floor((dur - downPhase)/barSec));
+        var hitSet = {};
+        bassOnsets.forEach(function(o){
+          var pos = (o.t - downPhase)/barSec;
+          var nearest = Math.round(pos);
+          if (nearest >= 0 && nearest < nBars && Math.abs(pos-nearest) < 0.09)
+            hitSet[nearest] = 1;
+        });
+        bestCov = Math.max(bestCov, Object.keys(hitSet).length/nBars);
+      }
+      bestScore += 0.17 * bestCov;
+    }
+    /* audio onset-envelope strength on the beat vs off it */
+    if (tempo.env && tempo.hopSec){
+      var onS = 0, offS = 0, cnt = 0;
+      for (var t=bestPhase; t<dur; t+=beat2){
+        onS += tempo.env[Math.round(t/tempo.hopSec)] || 0;
+        offS += tempo.env[Math.round((t+beat2/2)/tempo.hopSec)] || 0;
+        cnt++;
+      }
+      if (cnt) bestScore += 0.10 * clamp((onS-offS)/cnt, -0.4, 0.6);
+    }
+    /* circular-mean phase refinement around the grid optimum */
+    var sx = 0, sy = 0;
+    onsets.forEach(function(o){
+      var rel = ((o.t - bestPhase) % beat2 + beat2) % beat2;
+      var d = rel > beat2/2 ? rel - beat2 : rel;
+      if (Math.abs(d) < beat2*0.24){
+        var ang = d/beat2 * 2*Math.PI;
+        sx += o.w * Math.cos(ang); sy += o.w * Math.sin(ang);
+      }
+    });
+    if (sx || sy){
+      var shift = Math.atan2(sy, sx) / (2*Math.PI) * beat2;
+      bestPhase = ((bestPhase + shift) % beat2 + beat2) % beat2;
+    }
+    return { score: bestScore, phase: bestPhase };
   }
   var base = tempo.bpm;
-  var variants = [base, base*2, base/2, base*1.5, base/1.5, base*4/3, base*3/4];
-  var results = [];
-  variants.forEach(function(v){
+  var variantSet = [base, base*2, base/2, base*1.5, base/1.5, base*4/3, base*3/4];
+  (tempo.candidates || []).forEach(function(c){ variantSet.push(c.bpm); });
+  for (var f=0.92; f<=1.085; f+=0.008) variantSet.push(base*f);
+  var results = [], seen = [];
+  variantSet.forEach(function(v){
     if (v < 40 || v > 220) return;
+    if (seen.some(function(u){ return Math.abs(Math.log2(v/u)) < 0.004; })) return;
+    seen.push(v);
     var r = combAt(v);
-    var pref = Math.exp(-Math.pow(Math.log2(v/112), 2) / 1.9);
-    results.push({ bpm: v, score: r.score * (0.72 + 0.28*pref), phase: r.phase });
+    var pref = Math.exp(-Math.pow(Math.log2(v/112), 2) / 2.6);
+    var octaveDist = Math.abs(Math.log2(v/base));
+    /* Trust the audio beat-tracker's octave unless note evidence is
+       overwhelming: with eighth-note patterns a doubled grid always
+       "aligns" better on paper, which is exactly the classic trap. */
+    var continuity = octaveDist < 0.12 ? 1 : octaveDist > 0.85 && octaveDist < 1.15 ? 0.74 : 0.92;
+    results.push({ bpm: v, score: r.score * (0.80 + 0.20*pref) * continuity, phase: r.phase });
   });
-  /* fine search around audio estimate */
-  for (var f=0.92; f<=1.085; f+=0.01){
-    var v2 = base*f, r2 = combAt(v2);
-    results.push({ bpm: v2, score: r2.score * 0.98, phase: r2.phase });
-  }
   results.sort(function(a,b){ return b.score-a.score; });
   var top = results[0];
   if (!top) return tempo;
@@ -1459,10 +1965,31 @@ function refineTempoWithNotes(notes, tempo){
   while (bpmF < 62) bpmF *= 2;
   while (bpmF > 184) bpmF /= 2;
   var changed = Math.abs(Math.log2(bpmF/base)) > 0.04;
+  var runnerScore = 0;
+  for (var ri=1;ri<results.length;ri++){
+    if (Math.abs(Math.log2(results[ri].bpm/top.bpm)) > 0.05){ runnerScore = results[ri].score; break; }
+  }
+  var margin = top.score > 0 ? clamp((top.score-runnerScore)/top.score, 0, 1) : 0;
+  var conf = clamp(Math.max(tempo.conf||0.3, 0.42 + margin*0.75 + (changed ? 0.04 : 0.10)), 0.05, 0.97);
+  /* candidate chips: distinct tempos, confidence from relative score */
+  var candList = [], candSeen = [];
+  results.forEach(function(r){
+    if (candList.length >= 5) return;
+    var v = r.bpm;
+    while (v < 62) v *= 2;
+    while (v > 184) v /= 2;
+    if (candSeen.some(function(u){ return Math.abs(Math.log2(v/u)) < 0.035; })) return;
+    candSeen.push(v);
+    candList.push({
+      bpm: Math.round(v),
+      offset: alignDownbeat(notes, v, r.phase % (60/v), state.sig, tempo.env, tempo.hopSec),
+      conf: clamp(conf * (0.30 + 0.70 * (top.score ? r.score/top.score : 0)), 0.05, 0.97)
+    });
+  });
+  candList.sort(function(a,b){ return b.conf-a.conf; });
   return { bpm: Math.round(bpmF),
-           offset: top.phase % (60/bpmF),
-           conf: clamp(Math.max(tempo.conf||0.3, changed ? 0.62 : (tempo.conf||0.3)+0.12), 0.05, 0.97),
-           env: tempo.env, hopSec: tempo.hopSec };
+           offset: alignDownbeat(notes, bpmF, top.phase % (60/bpmF), state.sig, tempo.env, tempo.hopSec),
+           conf: conf, env: tempo.env, hopSec: tempo.hopSec, candidates: candList };
 }
 
 /* ============ Basic Pitch (Spotify, TF.js) ============
@@ -1472,7 +1999,7 @@ function refineTempoWithNotes(notes, tempo){
    - signature input [batch, 43844, 1], outputs Identity_1=frames, Identity_2=onsets
    Multiple CDN mirrors + backend fallback + warmup verification so a single
    CDN/backend failure no longer silently drops to the fallback transcriber. */
-var tfLoading = null, bpModel = null;
+var tfLoading = null, bpModel = null, bpBackend = "";
 var BP_CDNS = [
   "https://cdn.jsdelivr.net/npm/@spotify/basic-pitch@1.0.1/model/model.json",
   "https://unpkg.com/@spotify/basic-pitch@1.0.1/model/model.json"
@@ -1492,17 +2019,22 @@ function loadScript(src){
     document.head.appendChild(s);
   });
 }
-function tryLoadTf(idx){
+function tryLoadTf(idx, lastErr){
   if (window.tf) return Promise.resolve(window.tf);
-  if (idx >= TF_CDNS.length) return Promise.reject(new Error("TensorFlow.jsを読み込めませんでした"));
+  if (idx >= TF_CDNS.length)
+    return Promise.reject(new Error("TensorFlow.jsを読み込めませんでした" +
+      (lastErr ? "（" + lastErr.message + "）" : "")));
   return loadScript(TF_CDNS[idx]).then(function(){
     if (!window.tf) throw new Error("tf global missing");
     return window.tf;
-  }).catch(function(){ return tryLoadTf(idx+1); });
+  }).catch(function(e){ return tryLoadTf(idx+1, e); });
 }
-function tryLoadModel(idx){
-  if (idx >= BP_CDNS.length) return Promise.reject(new Error("Basic Pitchモデルを読み込めませんでした"));
-  return window.tf.loadGraphModel(BP_CDNS[idx]).catch(function(){ return tryLoadModel(idx+1); });
+function tryLoadModel(idx, lastErr){
+  if (idx >= BP_CDNS.length)
+    return Promise.reject(new Error("Basic Pitchモデルを読み込めませんでした" +
+      (lastErr ? "（" + lastErr.message + "）" : "")));
+  return window.tf.loadGraphModel(BP_CDNS[idx])
+    .catch(function(e){ return tryLoadModel(idx+1, e); });
 }
 function warmupModel(model){
   var tf = window.tf;
@@ -1515,96 +2047,233 @@ function warmupModel(model){
   input.dispose();
   if (!ok) throw new Error("モデル出力の形が想定と違います");
 }
-function loadBasicPitch(onProg){
+function loadBasicPitch(onProg, run){
   if (bpModel) return Promise.resolve(bpModel);
   if (!tfLoading){
-    setEngine("loading", "AI採譜（Basic Pitch）読み込み中…");
+    setEngine("loading", "AI採譜（Basic Pitch）読み込み中…", "");
     tfLoading = tryLoadTf(0).then(function(tf){
-      if (onProg) onProg(0.12);
+      checkCancelled(run);
+      if (onProg) onProg(0.10);
       return tf.ready().then(function(){
-        /* prefer WebGL, fall back to CPU if it misbehaves on this device */
+        /* WebGL first (much faster on phones); CPU only if it misbehaves */
         return tf.setBackend("webgl").then(function(){ return tf.ready(); })
-          .catch(function(){ return tf.setBackend("cpu").then(function(){ return tf.ready(); }); });
+          .then(function(){ bpBackend = tf.getBackend(); })
+          .catch(function(){
+            return tf.setBackend("cpu").then(function(){ return tf.ready(); })
+              .then(function(){ bpBackend = "cpu"; });
+          });
       });
     }).then(function(){
-      if (onProg) onProg(0.15);
+      checkCancelled(run);
+      if (onProg) onProg(0.14);
       return tryLoadModel(0);
     }).then(function(model){
+      checkCancelled(run);
       try { warmupModel(model); }
       catch(e){
         /* WebGL execution failed: retry once on CPU backend */
         return window.tf.setBackend("cpu").then(function(){ return window.tf.ready(); })
-          .then(function(){ warmupModel(model); return model; });
+          .then(function(){ bpBackend = "cpu"; warmupModel(model); return model; });
       }
       return model;
     }).then(function(model){
       bpModel = model;
-      setEngine("ai", "AI採譜（Basic Pitch）使用中");
+      setEngine("ai", "AI採譜（Basic Pitch）使用中",
+        bpBackend === "cpu" ? "WebGLが使えないためCPUで実行中です（解析に時間がかかります）" : "");
       return model;
     }).catch(function(err){
       tfLoading = null;
-      setEngine("fallback", "簡易採譜（フォールバック）使用中");
+      if (!err || !err.cancelled)
+        setEngine("fallback", "簡易採譜（フォールバック）使用中",
+          "理由：" + (err && err.message ? err.message : "AIモデルの読み込み失敗"));
       throw err;
     });
   }
   return tfLoading;
 }
 var lastFrames = null, lastOnsets = null, lastSamples = null;
-function runBasicPitch(samples, onProg){
-  return loadBasicPitch(onProg).then(function(model){
-    var tf = window.tf;
-    var SR = 22050, FFT_HOP = 256, WIN = SR*2 - FFT_HOP;
-    var OVERLAP = 30*FFT_HOP, HOP = WIN - OVERLAP;
-    var padded = new Float32Array(samples.length + OVERLAP/2);
-    padded.set(samples, OVERLAP/2);
-    var nWin = Math.max(1, Math.ceil((padded.length - WIN) / HOP) + 1);
-    var frames = [], onsets = [];
-    var FPS = Math.floor(SR/FFT_HOP);
-    var maxFrames = Math.floor(samples.length * FPS / SR);
-    var chain = Promise.resolve();
-    var totalOut = 0;
-    for (var w=0; w<nWin; w++){
-      (function(w){
-        chain = chain.then(function(){
-          if (totalOut >= maxFrames) return;
-          var seg = new Float32Array(WIN);
-          seg.set(padded.subarray(w*HOP, w*HOP + WIN));
-          var input = tf.tensor(seg, [1, WIN, 1]);
-          var out = model.execute(input, ["Identity_1", "Identity_2"]);
-          var fr = out[0], on = out[1];
-          var T = fr.shape[1];
-          var frS = fr.slice([0,15,0],[1,T-30,88]).reshape([T-30,88]);
-          var onS = on.slice([0,15,0],[1,T-30,88]).reshape([T-30,88]);
-          return Promise.all([frS.array(), onS.array()]).then(function(arrs){
-            var take = Math.min(arrs[0].length, maxFrames - totalOut);
-            for (var i=0;i<take;i++){ frames.push(arrs[0][i]); onsets.push(arrs[1][i]); }
-            totalOut += take;
-            input.dispose(); fr.dispose(); on.dispose(); frS.dispose(); onS.dispose();
-            if (onProg) onProg(0.2 + 0.75 * (w+1)/nWin);
-            return tf.nextFrame();
-          });
+/* Peak/RMS normalisation: Basic Pitch is level-sensitive, and phone MP3s
+   vary wildly in loudness. Gentle gain only — never squash dynamics. */
+function normalizeSamples(samples){
+  var peak = 0, sumSq = 0;
+  for (var i=0;i<samples.length;i++){
+    var a = Math.abs(samples[i]);
+    if (a > peak) peak = a;
+    sumSq += samples[i]*samples[i];
+  }
+  var rms = Math.sqrt(sumSq / Math.max(1, samples.length));
+  var gain = 1;
+  if (peak > 0.001) gain = clamp(0.92/peak, 0.55, 3.5);
+  if (rms > 0 && rms*gain < 0.045) gain = clamp(0.045/rms, gain, 5);
+  if (Math.abs(gain-1) < 0.02) return samples;
+  var out = new Float32Array(samples.length);
+  for (var j=0;j<samples.length;j++) out[j] = clamp(samples[j]*gain, -1, 1);
+  return out;
+}
+/* One inference pass over the whole song. Windows overlap by 30 frames and
+   15 frames are trimmed at each edge (official Basic Pitch stitching), so
+   notes on window boundaries are not lost. shiftFrames offsets the window
+   grid for test-time augmentation; results are re-aligned to frame 0. */
+function runBasicPitchPass(model, samples, shiftFrames, onProg, run){
+  var tf = window.tf;
+  var SR = 22050, FFT_HOP = 256, WIN = SR*2 - FFT_HOP;
+  var OVERLAP = 30*FFT_HOP, HOP = WIN - OVERLAP, KEEP = 142;
+  var targetFrames = Math.max(1, Math.floor(samples.length / HOP * KEEP));
+  var shiftSamples = (shiftFrames || 0) * FFT_HOP;
+  var padded = new Float32Array(samples.length + shiftSamples + OVERLAP/2 + WIN);
+  padded.set(samples, shiftSamples + OVERLAP/2);
+  var needFrames = targetFrames + (shiftFrames || 0);
+  var nWin = Math.max(1, Math.ceil(needFrames / KEEP));
+  var framesFlat = new Float32Array(nWin*KEEP*88);
+  var onsetsFlat = new Float32Array(nWin*KEEP*88);
+  var chain = Promise.resolve();
+  for (var w=0; w<nWin; w++){
+    (function(w){
+      chain = chain.then(function(){
+        checkCancelled(run);
+        var seg = new Float32Array(WIN);
+        seg.set(padded.subarray(w*HOP, w*HOP + WIN));
+        var input = tf.tensor(seg, [1, WIN, 1]);
+        var out = model.execute(input, ["Identity_1", "Identity_2"]);
+        var fr = out[0], on = out[1];
+        var T = fr.shape[1];
+        var frS = fr.slice([0,15,0],[1,T-30,88]).reshape([(T-30)*88]);
+        var onS = on.slice([0,15,0],[1,T-30,88]).reshape([(T-30)*88]);
+        return Promise.all([frS.data(), onS.data()]).then(function(arrs){
+          framesFlat.set(arrs[0].subarray(0, KEEP*88), w*KEEP*88);
+          onsetsFlat.set(arrs[1].subarray(0, KEEP*88), w*KEEP*88);
+          input.dispose(); fr.dispose(); on.dispose(); frS.dispose(); onS.dispose();
+          if (onProg) onProg((w+1)/nWin);
+          return tf.nextFrame();
         });
-      })(w);
-    }
-    return chain.then(function(){
-      lastFrames = frames; lastOnsets = onsets;
-      return decodeFrames(sensitivityParams(state.sensitivity));
+      });
+    })(w);
+  }
+  return chain.then(function(){
+    var off = (shiftFrames || 0) * 88;
+    return {
+      frames: framesFlat.subarray(off, off + targetFrames*88),
+      onsets: onsetsFlat.subarray(off, off + targetFrames*88),
+      nFrames: targetFrames
+    };
+  });
+}
+function flatToRows(flat, nFrames){
+  var rows = new Array(nFrames);
+  for (var t=0;t<nFrames;t++){
+    var row = new Array(88);
+    for (var p=0;p<88;p++) row[p] = flat[t*88+p];
+    rows[t] = row;
+  }
+  return rows;
+}
+function runBasicPitch(samples, onProg, run){
+  var high = state.analysisMode === "high";
+  return loadBasicPitch(function(p){ if (onProg) onProg(p*0.16); }, run).then(function(model){
+    checkCancelled(run);
+    var norm = normalizeSamples(samples);
+    var pass1End = high ? 0.56 : 0.94;
+    return runBasicPitchPass(model, norm, 0, function(p){
+      if (onProg) onProg(0.16 + (pass1End-0.16)*p);
+    }, run).then(function(first){
+      if (!high) return first;
+      /* Second pass on a half-window-shifted grid, then blend the
+         posteriorgrams. Boundary artefacts and one-off ghosts disagree
+         between passes and get suppressed; real notes agree. */
+      return runBasicPitchPass(model, norm, 71, function(p){
+        if (onProg) onProg(0.56 + 0.38*p);
+      }, run).then(function(second){
+        checkCancelled(run);
+        var n = Math.min(first.frames.length, second.frames.length);
+        var frames = new Float32Array(n), onsets = new Float32Array(n);
+        for (var i=0;i<n;i++){
+          var a = first.frames[i], b = second.frames[i];
+          frames[i] = 0.62*((a+b)/2) + 0.38*Math.sqrt(Math.max(0,a*b));
+          var c = first.onsets[i], d = second.onsets[i];
+          onsets[i] = 0.58*((c+d)/2) + 0.42*Math.sqrt(Math.max(0,c*d));
+        }
+        return { frames: frames, onsets: onsets, nFrames: first.nFrames };
+      });
     });
+  }).then(function(result){
+    checkCancelled(run);
+    lastFrames = flatToRows(result.frames, result.nFrames);
+    lastOnsets = flatToRows(result.onsets, result.nFrames);
+    return decodeFramesAsync(sensitivityParams(state.sensitivity), function(pp){
+      if (onProg) onProg(0.94 + pp*0.06);
+    }, run);
   });
 }
 function sensitivityParams(sens){
   var t = clamp(sens, 0, 100) / 100;         // 0 = strict, 1 = sensitive
   return {
-    onsetThresh: 0.68 - t * 0.46,            // 0.68 .. 0.22
-    frameThresh: 0.46 - t * 0.30,            // 0.46 .. 0.16
-    minNoteLen: Math.round(11 - t * 7)       // frames: 11 .. 4
+    onsetThresh: 0.70 - t * 0.42,            // 0.70 .. 0.28 (50 -> 0.49, official 0.5)
+    frameThresh: 0.48 - t * 0.34,            // 0.48 .. 0.14 (50 -> 0.31, official 0.3)
+    minNoteLen: Math.round(13 - t * 8)       // frames: 13 .. 5 (50 -> 9)
   };
+}
+function notesMatch(a, b){
+  return a.pitch === b.pitch && Math.abs(a.start - b.start) < 0.10 &&
+    Math.min(a.start+a.dur, b.start+b.dur) > Math.max(a.start, b.start);
+}
+function consensusNotes(base, strict, loose){
+  var kept = [];
+  base.forEach(function(n){
+    var support = 0;
+    if (strict.some(function(m){ return notesMatch(n, m); })) support++;
+    if (loose.some(function(m){ return notesMatch(n, m); })) support++;
+    if (support >= 1 || n.amp >= 0.60 || n.dur >= 0.38){
+      n.amp = clamp(n.amp * (0.88 + support*0.10), 0.05, 1);
+      kept.push(n);
+    }
+  });
+  loose.forEach(function(n){
+    if (n.amp < 0.56 || n.dur < 0.16) return;
+    if (!kept.some(function(m){ return notesMatch(n, m); })) kept.push(n);
+  });
+  return postProcessNotes(kept);
 }
 function decodeFrames(params){
   if (!lastFrames || !lastFrames.length) return [];
-  var notes = outputToNotesPoly(lastFrames, lastOnsets,
+  var base = outputToNotesPoly(lastFrames, lastOnsets,
     params.onsetThresh, params.frameThresh, params.minNoteLen);
-  return postProcessNotes(notes);
+  if (state.analysisMode !== "high") return postProcessNotes(base);
+  /* Consensus decoding: decode stricter and looser too. A note that only
+     appears at one threshold setting is usually a ghost; a strong note
+     that only the loose setting catches is usually real. */
+  var strict = outputToNotesPoly(lastFrames, lastOnsets,
+    Math.min(0.92, params.onsetThresh + 0.09),
+    Math.min(0.85, params.frameThresh + 0.06),
+    params.minNoteLen + 2);
+  var loose = outputToNotesPoly(lastFrames, lastOnsets,
+    Math.max(0.12, params.onsetThresh - 0.09),
+    Math.max(0.08, params.frameThresh - 0.06),
+    Math.max(3, params.minNoteLen - 2));
+  return consensusNotes(base, strict, loose);
+}
+async function decodeFramesAsync(params, onProg, run){
+  if (!lastFrames || !lastFrames.length) return [];
+  checkCancelled(run);
+  var base = outputToNotesPoly(lastFrames, lastOnsets,
+    params.onsetThresh, params.frameThresh, params.minNoteLen);
+  if (onProg) onProg(state.analysisMode === "high" ? 0.4 : 1);
+  if (state.analysisMode !== "high") return postProcessNotes(base);
+  await nextFrame(); checkCancelled(run);
+  var strict = outputToNotesPoly(lastFrames, lastOnsets,
+    Math.min(0.92, params.onsetThresh + 0.09),
+    Math.min(0.85, params.frameThresh + 0.06),
+    params.minNoteLen + 2);
+  if (onProg) onProg(0.7);
+  await nextFrame(); checkCancelled(run);
+  var loose = outputToNotesPoly(lastFrames, lastOnsets,
+    Math.max(0.12, params.onsetThresh - 0.09),
+    Math.max(0.08, params.frameThresh - 0.06),
+    Math.max(3, params.minNoteLen - 2));
+  if (onProg) onProg(0.92);
+  await nextFrame(); checkCancelled(run);
+  var notes = consensusNotes(base, strict, loose);
+  if (onProg) onProg(1);
+  return notes;
 }
 /* Port of @spotify/basic-pitch outputToNotesPoly + noteFramesToTime
    (inferred onsets + melodia trick), the official note-decoding algorithm. */
@@ -1692,10 +2361,14 @@ function outputToNotesPoly(framesIn, onsetsIn, onsetThresh, frameThresh, minNote
       if (freqIdx < 87) remaining[j][freqIdx+1] = 0;
       if (freqIdx > 0) remaining[j][freqIdx-1] = 0;
     }
-    var amp = 0;
-    for (var j2=startIdx;j2<i;j2++) amp += frames[j2][freqIdx];
-    amp /= (i - startIdx);
-    events.push({ startFrame: startIdx, endFrame: i, pitch: freqIdx + 21, amp: amp });
+    var amp = 0, peak = 0;
+    for (var j2=startIdx;j2<i;j2++){
+      amp += frames[j2][freqIdx];
+      if (frames[j2][freqIdx] > peak) peak = frames[j2][freqIdx];
+    }
+    amp = amp/(i - startIdx)*0.65 + peak*0.35;
+    events.push({ startFrame: startIdx, endFrame: i, pitch: freqIdx + 21, amp: amp,
+                  onset: inferred[startIdx][freqIdx] });
   });
   /* melodia trick: recover strong leftover energy as notes.
      Candidate cells pre-sorted so long songs stay fast. */
@@ -1712,81 +2385,133 @@ function outputToNotesPoly(framesIn, onsetsIn, onsetThresh, frameThresh, minNote
     var iEnd = traceNote(gi, gp, true);
     var iStart = traceNote(gi, gp, false);
     if (iEnd - iStart <= minNoteLen) continue;
-    var amp2 = 0;
-    for (var j3=iStart;j3<iEnd;j3++) amp2 += frames[j3][gp];
-    amp2 /= Math.max(1, iEnd-iStart);
-    events.push({ startFrame: iStart, endFrame: iEnd, pitch: gp + 21, amp: amp2 });
+    var amp2 = 0, peak2 = 0;
+    for (var j3=iStart;j3<iEnd;j3++){
+      amp2 += frames[j3][gp];
+      if (frames[j3][gp] > peak2) peak2 = frames[j3][gp];
+    }
+    amp2 = amp2/Math.max(1, iEnd-iStart)*0.65 + peak2*0.35;
+    events.push({ startFrame: iStart, endFrame: iEnd, pitch: gp + 21, amp: amp2,
+                  onset: inferred[iStart] ? inferred[iStart][gp] : 0.3 });
   }
   return events.map(function(e){
     var st = modelFrameToTime(e.startFrame);
     var en = modelFrameToTime(e.endFrame);
     return { start: Math.max(0, st), dur: Math.max(0.05, en - st),
-             pitch: e.pitch, amp: clamp(e.amp, 0.05, 1) };
+             pitch: e.pitch, amp: clamp(e.amp, 0.05, 1),
+             onset: clamp(e.onset != null ? e.onset : 0.5, 0, 1) };
   }).sort(function(a,b){ return a.start-b.start || b.pitch-a.pitch; });
 }
-/* Post-processing: merge duplicates, drop ghosts / isolated off-key notes */
+/* Post-processing: conservative cleanup. The previous version merged and
+   deleted too aggressively (repeated notes fused, real octave doublings
+   and chromatic passing tones dropped), so every rule here now requires
+   the note to be genuinely weak/short before removing it. */
 function postProcessNotes(notes){
   if (!notes.length) return notes;
   var sorted = notes.slice().sort(function(a,b){ return a.start-b.start || a.pitch-b.pitch; });
-  /* merge same-pitch notes separated by tiny gaps; drop overlaps */
   var merged = [];
   sorted.forEach(function(n){
     var prev = null;
     for (var i=merged.length-1;i>=0;i--)
       if (merged[i].pitch === n.pitch){ prev = merged[i]; break; }
-    if (prev && n.start - (prev.start + prev.dur) < 0.07){
+    var gap = prev ? n.start - (prev.start + prev.dur) : 1;
+    var strongOnset = (n.onset != null ? n.onset : 0.5) > 0.48;
+    if (prev && gap < 0 && n.start - prev.start > 0.08 && strongOnset){
+      /* repeated note of the same pitch: trim the previous, keep both */
+      prev.dur = Math.max(0.05, n.start - prev.start - 0.012);
+      merged.push({ start:n.start, dur:n.dur, pitch:n.pitch, amp:n.amp, onset:n.onset });
+    } else if (prev && gap < 0.035 && (!strongOnset || gap < 0.012)){
       var end = Math.max(prev.start + prev.dur, n.start + n.dur);
       prev.dur = end - prev.start;
       prev.amp = Math.max(prev.amp, n.amp);
-    } else merged.push({ start:n.start, dur:n.dur, pitch:n.pitch, amp:n.amp });
+    } else {
+      merged.push({ start:n.start, dur:n.dur, pitch:n.pitch, amp:n.amp, onset:n.onset });
+    }
   });
-  /* drop very short weak notes */
-  merged = merged.filter(function(n){ return n.dur >= 0.055 || n.amp > 0.55; });
-  /* octave ghosts: weaker/shorter note exactly +12 above a strong note */
+  /* drop only truly tiny/weak blips */
   merged = merged.filter(function(n){
-    return !merged.some(function(m){
-      return m !== n && m.pitch === n.pitch - 12 &&
-        Math.abs(m.start - n.start) < 0.06 && m.amp > n.amp * 1.25 && m.dur >= n.dur * 0.8;
+    if (n.dur < 0.045 && n.amp < 0.65) return false;
+    if (n.dur < 0.075 && n.amp < 0.30) return false;
+    return true;
+  });
+  /* harmonic ghosts: much weaker note exactly an octave / twelfth above a
+     strong note with the same onset. Real octave doublings (comparable
+     strength) are kept. */
+  var byStart = {};
+  merged.forEach(function(n){
+    var key = Math.round(n.start/0.05);
+    (byStart[key] = byStart[key] || []).push(n);
+  });
+  merged = merged.filter(function(n){
+    var key = Math.round(n.start/0.05);
+    var near = (byStart[key-1]||[]).concat(byStart[key]||[], byStart[key+1]||[]);
+    return !near.some(function(m){
+      if (m === n || Math.abs(m.start - n.start) > 0.045) return false;
+      var iv = n.pitch - m.pitch;
+      if (iv === 12) return m.amp > 0.52 && n.amp < m.amp*0.52 && n.dur <= m.dur*1.2;
+      if (iv === 19) return m.amp > 0.58 && n.amp < m.amp*0.42 && n.dur <= m.dur*1.1;
+      return false;
     });
   });
-  /* isolated off-key suppression */
+  /* isolated off-key suppression: only very short, weak, lonely notes */
   if (merged.length >= 24){
-    var key = estimateKeyInfo(merged.map(function(n){
+    var keyInfo = estimateKeyInfo(merged.map(function(n){
       return { pitch: n.pitch, dur: n.dur, amp: n.amp };
     }));
     var scalePcs = {};
-    (key.mode === "major" ? [0,2,4,5,7,9,11] : [0,2,3,5,7,8,10]).forEach(function(iv){
-      scalePcs[(key.root + iv) % 12] = true;
+    (keyInfo.mode === "major" ? [0,2,4,5,7,9,11] : [0,2,3,5,7,8,10]).forEach(function(iv){
+      scalePcs[(keyInfo.root + iv) % 12] = true;
+    });
+    var pcTimes = {};
+    merged.forEach(function(n){
+      (pcTimes[n.pitch%12] = pcTimes[n.pitch%12] || []).push(n.start);
     });
     merged = merged.filter(function(n){
       if (scalePcs[n.pitch % 12]) return true;
-      if (n.dur >= 0.28 || n.amp > 0.6) return true;
-      var neighbours = merged.filter(function(m){
-        return m !== n && m.pitch % 12 === n.pitch % 12 && Math.abs(m.start - n.start) < 1.2;
+      if (n.dur >= 0.12 || n.amp > 0.34) return true;
+      var times = pcTimes[n.pitch%12] || [];
+      var neighbours = times.filter(function(t){
+        return Math.abs(t - n.start) > 0.001 && Math.abs(t - n.start) < 1.5;
       }).length;
-      return neighbours >= 2;
+      return neighbours >= 1;
     });
   }
+  /* duration normalisation: never overlap the next same-pitch onset */
+  var byPitch = {};
+  merged.forEach(function(n){ (byPitch[n.pitch] = byPitch[n.pitch] || []).push(n); });
+  Object.keys(byPitch).forEach(function(pk){
+    var list = byPitch[pk].sort(function(a,b){ return a.start-b.start; });
+    for (var i=0;i<list.length-1;i++){
+      var maxEnd = list[i+1].start - 0.012;
+      if (list[i].start + list[i].dur > maxEnd)
+        list[i].dur = Math.max(0.05, maxEnd - list[i].start);
+    }
+  });
   return merged.sort(function(a,b){ return a.start-b.start || b.pitch-a.pitch; });
 }
 
-/* Fallback transcription (spectral peaks) if the AI model cannot load */
-function fallbackTranscribe(samples, sr){
-  var N = 4096, hop = 1024;
+/* Fallback transcription (spectral peaks) if the AI model cannot load.
+   Async + chunked so the loading overlay stays alive and cancellable. */
+function fallbackTranscribe(samples, sr, onProg, run){
+  samples = normalizeSamples(samples);
+  var N = 4096, hop = 512;
   var win = new Float32Array(N);
   for (var i=0;i<N;i++) win[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/(N-1));
   var frames = Math.max(1, Math.floor((samples.length-N)/hop));
-  var active = {};   // pitch -> {start, peak}
+  var active = {};
   var notes = [];
-  var prevMag = null;
-  for (var f=0; f<frames; f++){
+  function processFrame(f){
     var re = new Float32Array(N), im = new Float32Array(N), off = f*hop;
     for (var j=0;j<N;j++) re[j] = (samples[off+j]||0)*win[j];
     fft(re, im);
     var mag = new Float32Array(N/2);
     var maxM = 0;
     for (var k=0;k<N/2;k++){ mag[k] = Math.hypot(re[k], im[k]); if (mag[k]>maxM) maxM = mag[k]; }
-    var thresh = maxM * 0.16;
+    var sampleBins = [];
+    for (var kb=4;kb<N/2;kb+=7) sampleBins.push(mag[kb]);
+    sampleBins.sort(function(a,b){ return a-b; });
+    var floor = sampleBins[Math.floor(sampleBins.length*0.6)] || 0;
+    var thresh = Math.max(maxM * 0.13, floor * 5);
     var present = {};
     if (maxM > 0.5){
       var cands = [];
@@ -1802,7 +2527,7 @@ function fallbackTranscribe(samples, sr){
       cands.forEach(function(c){
         var harmonic = chosen.some(function(q){
           var d = c.pitch - q.pitch;
-          return d === 12 || d === 19 || d === 24 || d === 31;
+          return (d === 12 || d === 19 || d === 24 || d === 31) && c.m < q.m*0.75;
         });
         if (!harmonic && chosen.length < 6) chosen.push(c);
       });
@@ -1819,83 +2544,157 @@ function fallbackTranscribe(samples, sr){
       if (!present[p3] && tSec - active[p3].last > 0.09){
         var a = active[p3];
         if (a.last - a.start >= 0.06)
-          notes.push({ start:a.start, dur:Math.max(0.08, a.last-a.start+0.05), pitch:p3, amp:clamp(0.35+a.peak*0.6,0.1,1) });
+          notes.push({ start:a.start, dur:Math.max(0.08, a.last-a.start+0.05), pitch:p3,
+                       amp:clamp(0.35+a.peak*0.6,0.1,1), onset:0.5 });
         delete active[p3];
       }
     });
-    prevMag = mag;
   }
-  notes.sort(function(a,b){ return a.start-b.start; });
-  return notes;
+  return (async function(){
+    for (var f=0;f<frames;f++){
+      processFrame(f);
+      if (f % 60 === 59){
+        checkCancelled(run);
+        if (onProg) onProg(f/frames);
+        await nextFrame();
+      }
+    }
+    Object.keys(active).forEach(function(pk){
+      var a = active[pk];
+      if (a.last - a.start >= 0.06)
+        notes.push({ start:a.start, dur:Math.max(0.08, a.last-a.start+0.05), pitch:+pk,
+                     amp:clamp(0.35+a.peak*0.6,0.1,1), onset:0.5 });
+    });
+    if (onProg) onProg(1);
+    notes.sort(function(a,b){ return a.start-b.start; });
+    return notes;
+  })();
 }
 </script>
 <script>
 /* ============ Modes: raw / melody / accompaniment ============ */
 function rawToBeats(){
   var spb = 60/state.bpm;
-  return state.rawNotes.map(function(n){
-    return { start: Math.max(0, (n.start - state.rawOffset)/spb), dur: Math.max(0.12, n.dur/spb),
-             pitch: n.pitch, amp: n.amp };
+  var strength = clamp(state.quantizeStrength, 0, 100) / 100;
+  var grid = 0.25;
+  var notes = state.rawNotes.map(function(n){
+    var start = (n.start - state.rawOffset)/spb;
+    var dur = Math.max(0.12, n.dur/spb);
+    /* soft quantize toward the beat grid (strength adjustable) */
+    var qStart = Math.round(start/grid)*grid;
+    start = start + (qStart-start)*strength;
+    var qDur = Math.max(grid, Math.round(dur/grid)*grid);
+    dur = dur + (qDur-dur)*strength*0.8;
+    return { start: Math.max(0, start), dur: clamp(dur, 0.12, 16),
+             pitch: n.pitch, amp: n.amp, onset: n.onset != null ? n.onset : 0.5 };
   }).filter(function(n){ return n.pitch >= PITCH_MIN && n.pitch <= PITCH_MAX; });
+  /* gentle off-key damping (not deletion): weak short chromatic notes are
+     less likely to be chosen as melody, but stay visible in raw mode */
+  if (notes.length >= 24){
+    var key = estimateKeyInfo(notes);
+    var scalePcs = {};
+    (key.mode === "major" ? [0,2,4,5,7,9,11] : [0,2,3,5,7,8,10]).forEach(function(iv){
+      scalePcs[(key.root + iv) % 12] = true;
+    });
+    notes.forEach(function(n){
+      if (!scalePcs[n.pitch%12] && n.dur < 0.35 && n.amp < 0.45) n.amp *= 0.6;
+    });
+  }
+  /* duration normalisation in beat space */
+  var byPitch = {};
+  notes.forEach(function(n){ (byPitch[n.pitch] = byPitch[n.pitch] || []).push(n); });
+  Object.keys(byPitch).forEach(function(pk){
+    var list = byPitch[pk].sort(function(a,b){ return a.start-b.start; });
+    for (var i=0;i<list.length-1;i++){
+      var maxEnd = list[i+1].start - 0.03;
+      if (list[i].start + list[i].dur > maxEnd)
+        list[i].dur = Math.max(0.12, maxEnd - list[i].start);
+    }
+  });
+  return notes.sort(function(a,b){ return a.start-b.start || b.pitch-a.pitch; });
 }
-function extractMelody(beatNotes){
+/* Melody extraction by Viterbi DP over 16th-note steps.
+   Emission: strength, onset, duration, register, chord-tone fit.
+   Transition: continuity with jump penalties; a fresh onset on the same
+   pitch is allowed (and later split) so repeated notes stay repeated. */
+function extractMelody(beatNotes, chordTrack){
   if (!beatNotes.length) return [];
+  chordTrack = chordTrack || state.chordTrack || {};
   var step = 0.25;
   var end = 0;
   beatNotes.forEach(function(n){ end = Math.max(end, n.start+n.dur); });
   var steps = Math.ceil(end/step);
-  /* candidates per step: active notes (deduped by pitch) + rest */
-  var candPerStep = [];
-  for (var s=0; s<steps; s++){
-    var t = s*step + step/2, byPitch = {};
-    for (var i=0;i<beatNotes.length;i++){
-      var n = beatNotes[i];
-      if (n.start <= t && t < n.start + n.dur){
-        var onset = Math.abs(n.start - s*step) < step*0.75;
-        var cur = byPitch[n.pitch];
-        if (!cur || n.amp > cur.amp)
-          byPitch[n.pitch] = { pitch: n.pitch, amp: n.amp, onset: onset, dur: n.dur };
-        else if (onset) cur.onset = true;
-      }
-    }
-    var cands = Object.keys(byPitch).map(function(k){ return byPitch[k]; });
-    cands.sort(function(a,b){ return b.pitch-a.pitch; });
-    candPerStep.push(cands.slice(0, 8));
+  function chordPcsAt(beat){
+    var ch = chordTrack[Math.floor(beat/state.sig)];
+    if (!ch) return null;
+    var pcs = {};
+    chordTpl(ch.suf).iv.forEach(function(iv){ pcs[(ch.root+iv)%12] = true; });
+    return pcs;
   }
-  /* Viterbi: reward loud/high/continuous line, penalise jumps & bass */
+  /* candidates per step via sweep over active notes */
+  var sorted = beatNotes.slice().sort(function(a,b){ return a.start-b.start; });
+  var candPerStep = [];
+  var active = [], ptr = 0;
+  for (var s=0; s<steps; s++){
+    var t = s*step + step/2;
+    while (ptr < sorted.length && sorted[ptr].start <= t){ active.push(sorted[ptr]); ptr++; }
+    active = active.filter(function(n){ return t < n.start + n.dur; });
+    var byPitch = {};
+    active.forEach(function(n){
+      var onset = Math.abs(n.start - s*step) < step*0.8;
+      var cur = byPitch[n.pitch];
+      if (!cur || n.amp > cur.amp)
+        byPitch[n.pitch] = { pitch:n.pitch, amp:n.amp, onset:onset,
+                             onsetAmp:n.onset != null ? n.onset : 0.5,
+                             dur:n.dur, srcStart:n.start };
+      else if (onset){ cur.onset = true; cur.srcStart = n.start; }
+    });
+    var cands = Object.keys(byPitch).map(function(k){ return byPitch[k]; });
+    /* harmonic-ghost damping: octave above a stronger simultaneous note */
+    cands.forEach(function(c){
+      var lower = byPitch[c.pitch-12];
+      if (lower && lower.amp > c.amp*1.3) c.amp *= 0.55;
+    });
+    var pcs = chordPcsAt(s*step);
+    cands.forEach(function(c){ c.chordTone = pcs ? !!pcs[c.pitch%12] : false; });
+    cands.sort(function(a,b){ return (b.amp + (b.onset?0.25:0)) - (a.amp + (a.onset?0.25:0)); });
+    candPerStep.push(cands.slice(0, 10));
+  }
   var REST = { pitch: -1, amp: 0 };
-  var prevStates = null;
-  var backpointers = [];
   function emission(c){
-    if (c.pitch < 0) return -0.55;
-    var e = c.amp * 2.6 + (c.pitch - 60) * 0.045;
-    if (c.pitch < 50) e -= (50 - c.pitch) * 0.16;
-    if (c.pitch > 88) e -= (c.pitch - 88) * 0.08;
-    if (c.onset) e += 0.55;
+    if (c.pitch < 0) return -0.05;
+    var e = c.amp * 2.4 - 0.55;
+    if (c.onset) e += 0.34 + (c.onsetAmp || 0.5) * 0.30;
+    e += Math.min(c.dur, 2) * 0.10;
+    e -= Math.abs(c.pitch - 72) * 0.016;
+    if (c.pitch < 55) e -= (55 - c.pitch) * 0.11;
+    if (c.pitch > 90) e -= (c.pitch - 90) * 0.07;
+    if (c.chordTone) e += 0.26;
     return e;
   }
   function transition(a, b){
-    if (a.pitch < 0 && b.pitch < 0) return 0.1;
-    if (a.pitch < 0 || b.pitch < 0) return -0.35;
+    if (a.pitch < 0 && b.pitch < 0) return 0.08;
+    if (a.pitch < 0 || b.pitch < 0) return -0.18;
     var iv = Math.abs(b.pitch - a.pitch);
-    if (iv === 0) return 1.15;
-    if (iv <= 2) return 0.75;
-    if (iv <= 4) return 0.4;
-    if (iv <= 7) return 0.05;
-    if (iv === 12) return -0.5;
-    return -0.35 - iv * 0.09;
+    if (iv === 0) return b.onset ? 0.20 : 0.62;
+    if (iv <= 2) return 0.28;
+    if (iv <= 4) return 0.12;
+    if (iv <= 7) return -0.05;
+    if (iv === 12) return -0.45;
+    return -0.25 - iv * 0.045;
   }
+  var prevStates = null, backpointers = [];
   for (var s2=0; s2<steps; s2++){
     var cands2 = candPerStep[s2].concat([REST]);
-    var states = cands2.map(function(c, ci){
+    var states = cands2.map(function(c){
       var em = emission(c);
-      if (!prevStates) return { cand: c, score: em, back: -1 };
+      if (!prevStates) return { cand:c, score:em, back:-1 };
       var best = -1e18, bestIdx = 0;
       prevStates.forEach(function(ps, pi){
         var v = ps.score + transition(ps.cand, c);
         if (v > best){ best = v; bestIdx = pi; }
       });
-      return { cand: c, score: best + em, back: bestIdx };
+      return { cand:c, score:best+em, back:bestIdx };
     });
     backpointers.push(states);
     prevStates = states;
@@ -1905,24 +2704,32 @@ function extractMelody(beatNotes){
   prevStates.forEach(function(st, i){ if (st.score > prevStates[idx].score) idx = i; });
   for (var s3=steps-1; s3>=0; s3--){
     var st2 = backpointers[s3][idx];
-    line[s3] = st2.cand.pitch < 0 ? null : { pitch: st2.cand.pitch, amp: st2.cand.amp };
+    line[s3] = st2.cand.pitch < 0 ? null
+      : { pitch:st2.cand.pitch, amp:st2.cand.amp, onset:!!st2.cand.onset,
+          onsetAmp:st2.cand.onsetAmp };
     idx = st2.back;
   }
-  /* remove 1-step blips between identical neighbours */
+  /* remove weak 1-step blips between identical neighbours */
   for (var s4=1; s4<steps-1; s4++){
     if (line[s4] && line[s4-1] && line[s4+1] &&
-        line[s4-1].pitch === line[s4+1].pitch && line[s4].pitch !== line[s4-1].pitch)
+        line[s4-1].pitch === line[s4+1].pitch && line[s4].pitch !== line[s4-1].pitch &&
+        line[s4].amp < 0.5)
       line[s4] = line[s4-1];
   }
   var out = [], cur2 = null;
+  function flush(endStep){
+    if (!cur2) return;
+    out.push(mkNote(cur2.start, endStep*step - cur2.start, cur2.pitch,
+                    50 + cur2.amp*62 + (cur2.onsetAmp||0.5)*14, "melody"));
+    cur2 = null;
+  }
   for (var s5=0; s5<=steps; s5++){
     var cell = s5 < steps ? line[s5] : null;
-    if (cur2 && (!cell || cell.pitch !== cur2.pitch)){
-      out.push(mkNote(cur2.start, (s5*step) - cur2.start, cur2.pitch,
-                      55 + cur2.amp*65, "melody"));
-      cur2 = null;
-    }
-    if (cell && !cur2) cur2 = { start: s5*step, pitch: cell.pitch, amp: cell.amp };
+    if (cur2 && (!cell || cell.pitch !== cur2.pitch ||
+                 (cell.onset && s5*step - cur2.start >= step)))
+      flush(s5);
+    if (cell && !cur2)
+      cur2 = { start:s5*step, pitch:cell.pitch, amp:cell.amp, onsetAmp:cell.onsetAmp };
     if (cell && cur2) cur2.amp = Math.max(cur2.amp, cell.amp);
   }
   return out.filter(function(n){ return n.dur >= 0.2 || n.vel > 105; });
@@ -2007,7 +2814,8 @@ function barEnergy(bar, beatNotes){
   }
   return clamp(e / Math.max(2, state.sig*1.6), 0, 1);
 }
-/* --- Chord auto-generation: DP over bars (fit + functional movement) --- */
+/* --- Chord estimation: beat-weighted template matching per bar +
+   key prior + DP smoothing (chords do not flicker bar to bar) --- */
 function autoChords(beatNotes, seed){
   var bars = Math.max(1, Math.ceil(
     beatNotes.reduce(function(m,n){ return Math.max(m, n.start+n.dur); }, 0) / state.sig));
@@ -2019,44 +2827,72 @@ function autoChords(beatNotes, seed){
   var diatonic = {};
   scale.forEach(function(iv){ diatonic[(key.root+iv)%12] = true; });
   var candChords = [];
-  for (var r=0;r<12;r++) ["", "m", "7", "maj7", "m7", "sus4"].forEach(function(suf){
-    candChords.push(mkChord(r, suf));
-  });
-  /* emission per bar */
+  for (var r=0;r<12;r++)
+    ["", "m", "7", "maj7", "m7", "sus4", "6", "m6", "dim"].forEach(function(suf){
+      candChords.push(mkChord(r, suf));
+    });
   var emissions = [];
   for (var b=0;b<bars;b++){
-    var inBar = beatNotes.filter(function(n){
-      return n.start >= b*state.sig - 0.01 && n.start < (b+1)*state.sig;
-    });
+    var barStart = b*state.sig, barEnd = barStart + state.sig;
     var w = new Array(12).fill(0), bassW = new Array(12).fill(0);
-    inBar.forEach(function(n){
-      var weight = n.dur * (0.4 + (n.amp != null ? n.amp : 0.6));
+    var wHalf = [new Array(12).fill(0), new Array(12).fill(0)];
+    beatNotes.forEach(function(n){
+      var overlap = Math.min(n.start+n.dur, barEnd) - Math.max(n.start, barStart);
+      if (overlap <= 0) return;
+      var posInBar = ((n.start - barStart) % state.sig + state.sig) % state.sig;
+      var beatWeight = 0.85;
+      if (Math.abs(posInBar) < 0.13) beatWeight = 1.4;            /* downbeat */
+      else if (Math.abs(posInBar - Math.round(posInBar)) < 0.13) beatWeight = 1.15;
+      var weight = overlap * (0.35 + (n.amp != null ? n.amp : 0.6)) * beatWeight;
       w[n.pitch%12] += weight;
-      if (n.pitch < 55) bassW[n.pitch%12] += weight * 1.7;
+      var half = (Math.max(n.start, barStart) - barStart) < state.sig/2 ? 0 : 1;
+      wHalf[half][n.pitch%12] += weight;
+      if (n.pitch < 55) bassW[n.pitch%12] += weight * 1.8;
     });
     var total = w.reduce(function(a,x){ return a+x; }, 0);
     emissions.push(candChords.map(function(ch){
       if (total <= 0) return ch.root === key.root ? 0.4 : 0;
-      var tpl = chordTpl(ch.suf), fit = 0;
-      tpl.iv.forEach(function(iv){ fit += w[(ch.root+iv)%12]; });
-      var score = fit/total * 2.2 + bassW[ch.root]/total * 0.55;
-      if (diatonic[ch.root]) score += 0.14;
-      if ((ch.suf === "" || ch.suf === "m")) score += 0.05;
-      if (tpl.iv.length > 3) score -= 0.03;
+      var tpl = chordTpl(ch.suf), fit = 0, strongNonChord = 0;
+      var pcs = {};
+      tpl.iv.forEach(function(iv){ pcs[(ch.root+iv)%12] = true; fit += w[(ch.root+iv)%12]; });
+      for (var pc=0;pc<12;pc++) if (!pcs[pc]) strongNonChord += w[pc];
+      var score = fit/total * 3.0 - (strongNonChord/total) * 0.42
+                + bassW[ch.root]/total * 0.82;
+      /* a 7th chord whose 7th never sounds is really just the triad:
+         penalise missing chord tones (root/third most) */
+      tpl.iv.forEach(function(iv, ti){
+        if (w[(ch.root+iv)%12] <= total*0.015)
+          score -= ti === 0 ? 0.16 : ti === 1 ? 0.12 : ti === 2 ? 0.04 : 0.11;
+      });
+      /* fits both halves of the bar, not just one lucky half */
+      var halfFit = [0,1].map(function(h){
+        var ht = wHalf[h].reduce(function(a,x){ return a+x; }, 0);
+        if (ht <= 0) return 0;
+        var hf = 0;
+        tpl.iv.forEach(function(iv){ hf += wHalf[h][(ch.root+iv)%12]; });
+        return hf/ht;
+      });
+      score += Math.min(halfFit[0], halfFit[1]) * 0.35;
+      if (diatonic[ch.root]) score += 0.16;
+      if (ch.root === key.root) score += 0.07;
+      if (ch.root === (key.root+7)%12) score += 0.04;
+      if (ch.suf === "" || ch.suf === "m") score += 0.10;
+      if (tpl.iv.length > 3) score -= 0.07;
+      if (ch.suf === "dim" || ch.suf === "aug") score -= 0.10;
       score += (rng() - 0.5) * noiseAmp;
       return score;
     }));
   }
   function transition(a, bch){
-    if (a.root === bch.root && a.suf === bch.suf) return 0.34;
+    if (a.root === bch.root && a.suf === bch.suf) return 0.30;
     var move = ((bch.root - a.root) % 12 + 12) % 12;
-    var v = -0.30;
-    if (move === 5) v += 0.34;                    /* V->I / IV->... fifth down */
-    if (move === 7) v += 0.16;                    /* fifth up */
-    if (move === 2 || move === 10) v += 0.10;     /* step */
-    if (move === 9 || move === 3) v += 0.12;      /* third relations */
-    if (bch.root === key.root) v += 0.10;
-    if (a.suf === "7" && move === 5) v += 0.22;   /* dominant resolution */
+    var v = -0.26;
+    if (move === 5) v += 0.22;                    /* fifth down (V->I) */
+    if (move === 7) v += 0.10;                    /* fifth up */
+    if (move === 2 || move === 10) v += 0.06;
+    if (move === 9 || move === 3) v += 0.08;
+    if (bch.root === key.root) v += 0.07;
+    if (a.suf === "7" && move === 5) v += 0.12;
     return v;
   }
   var dp = [], back = [];
@@ -2265,18 +3101,16 @@ function regenerateAccomp(){
 }
 function applyMode(){
   var beatNotes = rawToBeats();
+  state.chordTrack = autoChords(beatNotes, state.chordSeed);
+  syncChordNames();
   if (state.mode === "raw"){
-    state.chordTrack = autoChords(beatNotes, state.chordSeed);
-    syncChordNames();
     state.notes = beatNotes.map(function(n){
-      return mkNote(Math.round(n.start*4)/4, Math.max(0.25, Math.round(n.dur*4)/4),
-                    n.pitch, 45 + n.amp*75, "raw");
+      return mkNote(n.start, n.dur, n.pitch,
+                    42 + n.amp*68 + (n.onset != null ? n.onset : 0.5)*16, "raw");
     });
     return;
   }
-  var melody = extractMelody(beatNotes);
-  state.chordTrack = autoChords(beatNotes, state.chordSeed);
-  syncChordNames();
+  var melody = extractMelody(beatNotes, state.chordTrack);
   if (state.mode === "melody"){ state.notes = melody; return; }
   state.notes = melody.concat(generateAccomp(beatNotes));
 }
@@ -2358,12 +3192,30 @@ function estimateKeyInfo(beatNotes){
   var major = [6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
   var minor = [6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
   var w = new Array(12).fill(0);
-  beatNotes.forEach(function(n){ w[n.pitch%12] += n.dur*(0.4+(n.amp||0.5)); });
+  beatNotes.forEach(function(n){
+    var weight = n.dur*(0.35+(n.amp||0.5));
+    if (n.pitch < 55) weight *= 1.5;
+    w[n.pitch%12] += weight;
+  });
+  if (beatNotes.length){
+    var last = beatNotes[beatNotes.length-1];
+    w[last.pitch%12] += 0.8;               /* final note is often the tonic */
+  }
+  function correlation(profile, root){
+    var mw = 0, mp = 0, i;
+    for (i=0;i<12;i++){ mw += w[i]; mp += profile[i]; }
+    mw /= 12; mp /= 12;
+    var num = 0, dw = 0, dp = 0;
+    for (i=0;i<12;i++){
+      var a = w[(root+i)%12] - mw, b = profile[i] - mp;
+      num += a*b; dw += a*a; dp += b*b;
+    }
+    return (dw > 0 && dp > 0) ? num/Math.sqrt(dw*dp) : 0;
+  }
   var best = null;
   for (var root=0; root<12; root++){
     [["major", major], ["minor", minor]].forEach(function(pair){
-      var score = 0;
-      for (var i=0;i<12;i++) score += w[(root+i)%12] * pair[1][i];
+      var score = correlation(pair[1], root);
       if (!best || score > best.score)
         best = { root: root, mode: pair[0], score: score,
                  name: NOTE_NAMES[root] + (pair[0] === "minor" ? "m" : "") };
@@ -2417,98 +3269,201 @@ function resampleMono(buffer, targetRate){
     return rendered.getChannelData(0).slice();
   });
 }
-function analyzeFile(file){
+/* Commit transcribed notes: tempo refinement / downbeat alignment, melody,
+   chords, accompaniment — each as its own loading stage. The previous song
+   is restored untouched if the user cancels midway. */
+async function commitAnalysis(run, notes, tempo, info){
+  var prevSnap = snapshot();
+  var prev = {
+    bpm: state.bpm, rawOffset: state.rawOffset, tempoConf: state.tempoConf,
+    rawNotes: state.rawNotes, title: state.title, notes: state.notes,
+    chordTrack: state.chordTrack, chords: state.chords,
+    keyRoot: state.keyRoot, keyMode: state.keyMode,
+    tempoCandidates: state.tempoCandidates, analysisInfo: state.analysisInfo,
+    engine: state.engine, engineReason: state.engineReason
+  };
+  try {
+    setAnalysisStage(run, "shape", 0.12, "音符の重複・ゴーストを取り除き、長さを整えています…");
+    await nextFrame(); checkCancelled(run);
+    var baseTempo = tempo || { bpm: state.bpm, offset: state.rawOffset,
+                               conf: state.tempoConf, candidates: state.tempoCandidates };
+    var refined = refineTempoWithNotes(notes, baseTempo);
+    setAnalysisStage(run, "shape", 0.62,
+      "採譜した音のタイミングでテンポ・拍の頭・小節頭を合わせ直しました（BPM " + refined.bpm + "）");
+    await nextFrame(); checkCancelled(run);
+
+    state.bpm = refined.bpm;
+    state.rawOffset = refined.offset;
+    state.tempoConf = refined.conf;
+    state.tempoCandidates = refined.candidates || [];
+    state.rawNotes = notes;
+    if (info.title) state.title = info.title;
+    var beatNotes = rawToBeats();
+    var keyInfo = estimateKeyInfo(beatNotes);
+    setAnalysisStage(run, "shape", 1, "音符 " + notes.length + "個を整えました");
+
+    /* harmony context first (used by melody DP), shown as its own stage below */
+    var chordTrack = autoChords(beatNotes, state.chordSeed);
+    setAnalysisStage(run, "melody", 0.25,
+      state.mode === "raw" ? "「採譜そのまま」モードのためメロディ抽出は省略します"
+                           : "主旋律を連続性で追跡しています…");
+    await nextFrame(); checkCancelled(run);
+    var melody = state.mode === "raw" ? [] : extractMelody(beatNotes, chordTrack);
+    setAnalysisStage(run, "melody", 1,
+      state.mode === "raw" ? "メロディ抽出は省略しました"
+                           : "メロディ " + melody.length + "音を抽出しました");
+
+    setAnalysisStage(run, "chord", 0.4, "小節ごとのコードを推定しています…");
+    await nextFrame(); checkCancelled(run);
+    state.chordTrack = chordTrack;
+    syncChordNames();
+    setAnalysisStage(run, "chord", 1,
+      "キー推定 " + keyInfo.name + " / コード推定が終わりました");
+
+    setAnalysisStage(run, "accomp", 0.3,
+      state.mode === "accomp" ? "コードに合わせて伴奏を生成しています…"
+                              : "伴奏なしモードのため省略します");
+    await nextFrame(); checkCancelled(run);
+    if (state.mode === "raw"){
+      state.notes = beatNotes.map(function(n){
+        return mkNote(n.start, n.dur, n.pitch,
+                      42 + n.amp*68 + (n.onset != null ? n.onset : 0.5)*16, "raw");
+      });
+    } else if (state.mode === "melody"){
+      state.notes = melody;
+    } else {
+      state.notes = melody.concat(generateAccomp(beatNotes));
+    }
+    checkCancelled(run);
+    setAnalysisStage(run, "accomp", 1, "解析が終わりました");
+
+    undoStack.push(prevSnap);
+    if (undoStack.length > 60) undoStack.shift();
+    redoStack = []; updateUndoBtns();
+    state.playBeat = 0; state.selId = null;
+    state.analysisInfo = {
+      key: keyInfo.name, rawCount: notes.length, melodyCount: melody.length,
+      bars: songBars(), engineLabel: info.ai ? "AI Basic Pitch" : "簡易採譜",
+      durationSec: info.durationSec || null
+    };
+    setEngine(info.ai ? "ai" : "fallback",
+      info.ai ? "AI採譜（Basic Pitch）使用中" : "簡易採譜（フォールバック）使用中",
+      info.reason || (bpBackend === "cpu" && info.ai
+        ? "WebGLが使えないためCPUで実行しました" : ""));
+    $("titleInput").value = state.title;
+    $("reanalyzeBtn").disabled = false;
+    syncControls(); renderRoll(); autosave();
+    setStatus("採譜できました！ <b>BPM " + state.bpm + "</b>（信頼度 " +
+      Math.round((state.tempoConf||0)*100) + "%）/ キー推定 <b>" + keyInfo.name +
+      "</b> / 音符 " + notes.length + "個" +
+      (info.ai ? "（AI採譜 Basic Pitch" + (state.analysisMode === "high" ? "・高精度" : "") + "）"
+               : "（簡易採譜フォールバック）") +
+      "。BPMが違うと思ったら候補チップをタップ、音の拾い方は感度＋再解析で調整できます。");
+    var firstPitch = state.notes.length ? state.notes[0].pitch : 72;
+    scrollToBeat(0, clamp(firstPitch, 55, 84));
+    return refined;
+  } catch(err){
+    /* roll back so cancel/error never damages the previous song */
+    state.bpm = prev.bpm; state.rawOffset = prev.rawOffset;
+    state.tempoConf = prev.tempoConf; state.rawNotes = prev.rawNotes;
+    state.title = prev.title; state.notes = prev.notes;
+    state.chordTrack = prev.chordTrack; state.chords = prev.chords;
+    state.keyRoot = prev.keyRoot; state.keyMode = prev.keyMode;
+    state.tempoCandidates = prev.tempoCandidates;
+    state.analysisInfo = prev.analysisInfo;
+    setEngine(prev.engine,
+      prev.engine === "ai" ? "AI採譜（Basic Pitch）使用中"
+      : prev.engine === "fallback" ? "簡易採譜（フォールバック）使用中"
+      : "採譜エンジン：未読み込み", prev.engineReason);
+    syncControls(); renderRoll();
+    throw err;
+  }
+}
+async function analyzeFile(file){
   ensureAudio(); stopPlayback(); stopOriginal();
   analyzing = true;
   $("fileBtn").disabled = true;
   $("fileBtn").textContent = "解析中…";
-  setProgress(0.03);
   var name = file.name.replace(/\.[^.]+$/, "");
-  setStatus("「" + escapeHtml(file.name) + "」を読み込んでいます…");
-  file.arrayBuffer().then(function(ab){
-    return AC.decodeAudioData(ab);
-  }).then(function(buffer){
+  var prevLast = { frames:lastFrames, onsets:lastOnsets, samples:lastSamples,
+                   orig:origBuffer, engine:state.engine, reason:state.engineReason };
+  var run = startAnalysisOverlay(file.name);
+  try {
+    setAnalysisStage(run, "load", 0.15, "音源ファイルを読み込んでいます…");
+    var ab = await file.arrayBuffer();
+    checkCancelled(run);
+    var buffer = await AC.decodeAudioData(ab);
+    checkCancelled(run);
     origBuffer = buffer;
     $("origBtn").disabled = false;
-    if (buffer.duration > 900)
-      setStatus("長い曲ですね（" + Math.round(buffer.duration/60) + "分）。解析にかなり時間がかかるかもしれません…");
-    setProgress(0.08);
-    return resampleMono(buffer, 22050);
-  }).then(function(samples){
-    setStatus("テンポを検出しています…");
-    setProgress(0.12);
-    return new Promise(function(res){
-      setTimeout(function(){
-        var tempo = detectTempo(samples, 22050);
-        res({ samples: samples, tempo: tempo });
-      }, 30);
-    });
-  }).then(function(r){
-    lastSamples = r.samples;
-    state.bpm = r.tempo.bpm;
-    state.rawOffset = r.tempo.offset;
-    state.tempoConf = r.tempo.conf;
-    $("bpmInput").value = state.bpm;
-    syncControls();
-    setStatus("テンポは <b>BPM " + state.bpm + "</b>（信頼度 " +
-      Math.round((r.tempo.conf||0)*100) + "%）と読み取りました。AIが音を採譜しています…（初回はモデルの読み込みがあります）");
-    setProgress(0.16);
-    return runBasicPitch(r.samples, function(p){ setProgress(p); })
-      .then(function(notes){ return { notes: notes, ai: true, tempo: r.tempo }; })
-      .catch(function(err){
-        setEngine("fallback", "簡易採譜（フォールバック）使用中");
-        setStatus("AIモデルを読み込めなかったので、簡易採譜に切り替えます…（" +
-          escapeHtml(err && err.message ? err.message : "読み込み失敗") + "）");
-        return new Promise(function(res){
-          setTimeout(function(){
-            lastFrames = null; lastOnsets = null;
-            res({ notes: postProcessNotes(fallbackTranscribe(r.samples, 22050)),
-                  ai: false, tempo: r.tempo });
-          }, 30);
-        });
-      });
-  }).then(function(result){
-    analyzing = false;
-    $("fileBtn").disabled = false;
-    $("fileBtn").textContent = "📁 端末内のファイルを選ぶ（MP3/OGG）";
-    setProgress(null);
-    if (!result.notes.length){
-      setStatus("音をうまく読み取れませんでした。別の音源で試すか、ピアノロールに直接音符を置いて作れます。");
+    setAnalysisStage(run, "load", 0.65,
+      "長さ " + Math.floor(buffer.duration/60) + "分" +
+      Math.round(buffer.duration%60) + "秒の曲です。解析用に変換しています…");
+    var samples = await resampleMono(buffer, 22050);
+    checkCancelled(run);
+    lastSamples = samples;
+    setAnalysisStage(run, "load", 1, "読み込みが終わりました");
+
+    setAnalysisStage(run, "tempo", 0.05, "拍の波形からテンポ候補を探しています…");
+    var oe = await onsetEnvelopeAsync(samples, 22050, function(pp){
+      setAnalysisStage(run, "tempo", 0.05 + pp*0.75, "拍の波形からテンポ候補を探しています…");
+    }, run);
+    checkCancelled(run);
+    var tempo = detectTempo(samples, 22050, oe);
+    setAnalysisStage(run, "tempo", 1,
+      "テンポ候補は BPM " + tempo.bpm + "（信頼度 " + Math.round((tempo.conf||0)*100) +
+      "%）。採譜後に音のタイミングで合わせ直します");
+
+    setAnalysisStage(run, "ai", 0, aiStageDetail(0));
+    var notes, ai = true, reason = "";
+    try {
+      notes = await runBasicPitch(samples, function(pp){
+        setAnalysisStage(run, "ai", pp, aiStageDetail(pp));
+      }, run);
+    } catch(err){
+      if (err && err.cancelled) throw err;
+      ai = false;
+      reason = "理由：" + (err && err.message ? err.message : "AIモデルの読み込み失敗");
+      setEngine("fallback", "簡易採譜（フォールバック）使用中", reason);
+      setAnalysisStage(run, "ai", 0.05,
+        "AIモデルを読み込めなかったため、簡易採譜に切り替えます…");
+      lastFrames = null; lastOnsets = null;
+      notes = postProcessNotes(await fallbackTranscribe(samples, 22050, function(pp){
+        setAnalysisStage(run, "ai", pp, "簡易採譜で音を拾っています…");
+      }, run));
+    }
+    checkCancelled(run);
+    if (!notes.length){
+      setStatus("音をうまく読み取れませんでした。感度を上げて再解析するか、別の音源で試してみてください。ピアノロールに直接音符を置くこともできます。");
       toast("音が見つかりませんでした");
       return;
     }
-    /* refine tempo with transcribed note onsets */
-    var refined = refineTempoWithNotes(result.notes, result.tempo || { bpm: state.bpm, offset: state.rawOffset, conf: state.tempoConf });
-    state.bpm = refined.bpm; state.rawOffset = refined.offset; state.tempoConf = refined.conf;
-    $("bpmInput").value = state.bpm;
-    setEngine(result.ai ? "ai" : "fallback",
-      result.ai ? "AI採譜（Basic Pitch）使用中" : "簡易採譜（フォールバック）使用中");
-    $("reanalyzeBtn").disabled = false;
-    pushHistory();
-    state.rawNotes = result.notes;
-    state.title = name || state.title;
-    $("titleInput").value = state.title;
-    applyMode();
-    state.playBeat = 0; state.selId = null;
-    renderRoll(); autosave();
-    var key = estimateKey(rawToBeats());
-    syncControls();
-    setStatus("採譜できました！ <b>BPM " + state.bpm + "</b>（信頼度 " +
-      Math.round((state.tempoConf||0)*100) + "%）/ キー推定 <b>" + key + "</b> / 音符 " +
-      result.notes.length + "個" +
-      (result.ai ? "（AI採譜 Basic Pitch）" : "（簡易採譜フォールバック）") +
-      "。感度スライダー＋再解析で音の拾い方を調整できます。テンポが倍／半分なら ÷2・×2 を押してね。");
+    await commitAnalysis(run, notes, tempo, {
+      ai: ai, reason: reason, title: name || state.title,
+      durationSec: buffer.duration
+    });
     toast("採譜完了🎹 ▶で再生できます");
-    var firstPitch = state.notes.length ? state.notes[0].pitch : 72;
-    scrollToBeat(0, clamp(firstPitch, 55, 84));
-  }).catch(function(err){
+  } catch(err){
+    if (err && err.cancelled){
+      lastFrames = prevLast.frames; lastOnsets = prevLast.onsets;
+      lastSamples = prevLast.samples; origBuffer = prevLast.orig;
+      $("origBtn").disabled = !origBuffer;
+      setEngine(prevLast.engine,
+        prevLast.engine === "ai" ? "AI採譜（Basic Pitch）使用中"
+        : prevLast.engine === "fallback" ? "簡易採譜（フォールバック）使用中"
+        : "採譜エンジン：未読み込み", prevLast.reason);
+      setStatus("解析をキャンセルしました。元の曲はそのままです。");
+      toast("キャンセルしました");
+    } else {
+      setStatus("このファイルを読み込めませんでした。MP3 / Ogg / WAV / M4A の音源ファイルで試してみてください。ピアノロールでの作曲はそのまま使えます。");
+      toast("読み込めませんでした");
+    }
+  } finally {
     analyzing = false;
     $("fileBtn").disabled = false;
     $("fileBtn").textContent = "📁 端末内のファイルを選ぶ（MP3/OGG）";
-    setProgress(null);
-    setStatus("このファイルを読み込めませんでした。MP3 / Ogg / WAV / M4A の音源ファイルで試してみてください。ピアノロールでの作曲はそのまま使えます。");
-    toast("読み込めませんでした");
-  });
+    finishAnalysisOverlay(run);
+  }
 }
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, function(c){
@@ -2543,6 +3498,9 @@ function projectData(){
     keyRoot: state.keyRoot, keyMode: state.keyMode,
     drumOn: state.drumOn, drumVol: state.drumVol, drumStyle: state.drumStyle,
     drumSeed: state.drumSeed,
+    analysisMode: state.analysisMode, quantizeStrength: state.quantizeStrength,
+    tempoCandidates: state.tempoCandidates, analysisInfo: state.analysisInfo,
+    engine: state.engine, engineReason: state.engineReason,
     rawNotes: state.rawNotes, rawOffset: state.rawOffset, updated: Date.now() };
 }
 function readStore(key){
@@ -2619,7 +3577,17 @@ function openProject(p){
   state.drumStyle = p.drumStyle || "pops";
   state.drumSeed = p.drumSeed || 1;
   state.rawNotes = p.rawNotes || null; state.rawOffset = p.rawOffset || 0;
-  $("reanalyzeBtn").disabled = !(lastFrames || lastSamples);
+  state.analysisMode = p.analysisMode || "high";
+  state.quantizeStrength = p.quantizeStrength != null ? p.quantizeStrength : 70;
+  state.tempoCandidates = p.tempoCandidates || [];
+  state.analysisInfo = p.analysisInfo || null;
+  lastFrames = null; lastOnsets = null; lastSamples = null;
+  $("reanalyzeBtn").disabled = true;
+  if (p.engine === "ai" || p.engine === "fallback")
+    setEngine(p.engine,
+      p.engine === "ai" ? "AI採譜（Basic Pitch）使用中" : "簡易採譜（フォールバック）使用中",
+      p.engineReason || "");
+  else setEngine("idle", "採譜エンジン：未読み込み", "");
   state.selId = null; state.playBeat = 0;
   undoStack = []; redoStack = []; updateUndoBtns();
   syncControls(); renderRoll();
@@ -2667,9 +3635,10 @@ $("newBtn").addEventListener("click", function(){
   state.id = "p" + Date.now().toString(36);
   state.title = "新しい曲"; state.notes = []; state.chords = {}; state.chordTrack = {};
   state.rawNotes = null; state.selId = null; state.playBeat = 0; state.tempoConf = null;
+  state.tempoCandidates = []; state.analysisInfo = null;
   lastFrames = null; lastOnsets = null; lastSamples = null;
   $("reanalyzeBtn").disabled = true;
-  setEngine("idle", "採譜エンジン：未読み込み");
+  setEngine("idle", "採譜エンジン：未読み込み", "");
   undoStack = []; redoStack = []; updateUndoBtns();
   syncControls(); renderRoll(); autosave();
   $("projSheet").classList.remove("show");
@@ -2731,6 +3700,10 @@ function loadSample(asNew){
     return { start: n.start*spb, dur: n.dur*spb, pitch: n.pitch, amp: n.vel/127 };
   });
   state.rawOffset = 0;
+  state.tempoConf = null; state.tempoCandidates = []; state.analysisInfo = null;
+  lastFrames = null; lastOnsets = null; lastSamples = null;
+  $("reanalyzeBtn").disabled = true;
+  setEngine("idle", "採譜エンジン：未読み込み", "");
   state.selId = null; state.playBeat = 0;
   undoStack = []; redoStack = []; updateUndoBtns();
   syncControls(); renderRoll(); autosave();
@@ -2859,7 +3832,7 @@ buildKeyboard();
 buildKeyOptions();
 if (window.innerWidth <= 560){
   $("detailRows").style.display = "none";
-  $("panelToggle").textContent = "感度・テンポ・コード・ドラム設定 ▼";
+  $("panelToggle").textContent = "感度・吸着・テンポ・コード・ドラム設定 ▼";
 }
 loadProjects();
 if (projects.length){
